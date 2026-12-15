@@ -1,0 +1,6 @@
+# node_modules = downloaded packages. Never upload this folder to GitHub.
+node_modules/
+# .next = Next.js build output. Vercel rebuilds it, so we do not upload it.
+.next/
+# .env files can contain secrets. Never upload them.
+.env*.local

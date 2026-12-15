@@ -1,0 +1,54 @@
+/* This file holds global CSS: styles that apply to the whole website. */
+/* Most styling is done with Tailwind classes inside page.js. */
+/* Only a few things that Tailwind classes cannot do easily live here. */
+
+/* Load Tailwind's base styles: resets browser default spacing, etc. */
+@tailwind base;
+/* Load Tailwind's component styles. We use almost none, but it is standard. */
+@tailwind components;
+/* Load Tailwind's utility classes: bg-navy, text-xl, flex, p-4, and so on. */
+@tailwind utilities;
+
+/* Make anchor links (like #projects) scroll smoothly instead of jumping. */
+html {
+  /* "smooth" animates the scroll. This replaces the old Lenis library. */
+  scroll-behavior: smooth;
+}
+
+/* Simple fade-up animation used when a section first appears. */
+@keyframes fadeUp {
+  /* Animation start: invisible and slightly lower. */
+  from {
+    /* opacity 0 means fully transparent. */
+    opacity: 0;
+    /* Move the element 16px down at the start. */
+    transform: translateY(16px);
+  }
+  /* Animation end: fully visible in its normal place. */
+  to {
+    /* opacity 1 means fully visible. */
+    opacity: 1;
+    /* translateY(0) means back to the normal position. */
+    transform: translateY(0);
+  }
+}
+
+/* Any element with class "fade-up" plays the animation above once. */
+.fade-up {
+  /* Run fadeUp for 0.6 seconds, ease-out = fast start, gentle end. */
+  animation: fadeUp 0.6s ease-out both;
+}
+
+/* Respect users who turned off animations in their device settings. */
+@media (prefers-reduced-motion: reduce) {
+  /* Turn off smooth scrolling for those users. */
+  html {
+    /* "auto" means instant jump, no animation. */
+    scroll-behavior: auto;
+  }
+  /* Turn off the fade-up animation for those users. */
+  .fade-up {
+    /* "none" means no animation at all. Content is simply visible. */
+    animation: none;
+  }
+}
