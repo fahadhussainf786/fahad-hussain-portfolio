@@ -55,10 +55,10 @@ export default function RootLayout({ children }) {
     // <html> is the top tag of every web page. lang="en" means English.
     <html lang="en">
       {/* <body> holds everything visible on the page. */}
-      {/* bg-white = white background. text-slate-800 = dark grey text. */}
+      {/* bg-[#050505] = near-black background. text-neutral-200 = off-white text. */}
       {/* font-sans = our system font from tailwind.config.js. */}
       {/* antialiased = makes text look smoother on screen. */}
-      <body className="bg-white font-sans text-slate-800 antialiased">
+      <body className="bg-[#050505] font-sans text-neutral-200 antialiased">
         {/* {children} inserts the actual page (app/page.js) here. */}
         {children}
       </body>

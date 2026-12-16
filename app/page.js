@@ -1,92 +1,85 @@
 // ============================================================
-// Fahad Hussain — Portfolio (Next.js + Tailwind CSS, simple code)
+// Fahad Hussain — Immersive Portfolio (Next.js + Tailwind + GSAP)
 // ============================================================
-// This ONE file contains the whole page: data + design + small logic.
-// To change any text on the website, edit the DATA lists below.
-// To change colors/spacing, edit the Tailwind classes in the JSX below.
-// Tailwind class examples: bg-navy = navy background, text-xl = big text,
-// p-4 = padding, flex = row layout, rounded-full = fully round corners.
+// ONE file: data at the top, design below, animations in useEffect.
+// Dark editorial style: near-black, off-white, one red accent.
+// PERFORMANCE RULES (so it never lags):
+// - Animations move ONLY transform + opacity (GPU-friendly).
+// - No WebGL, no canvas, no scrubbed blur/filter effects.
+// - Native scrolling (no smooth-scroll library fighting the device).
+// - Content is visible without JavaScript; GSAP only adds motion.
+// - Reduced-motion setting disables pins and the preloader.
 // ============================================================
 
-// "use client" tells Next.js this page runs in the browser.
-// We need it because we use useState (clicking project buttons changes state).
+// "use client" = this page runs in the browser (we use state + GSAP).
 "use client";
 
-// Import useState and useEffect from React.
-// useState remembers a value that can change (example: selected project).
-// useEffect runs code after the page appears (we use it for GSAP animations).
-import { useEffect, useState } from "react";
+// useState remembers changing values. useEffect runs after page shows.
+// useRef remembers a DOM element (used for the cursor pill).
+import { useEffect, useRef, useState } from "react";
 
-// Import GSAP: a small animation library. It moves/fades elements smoothly.
+// GSAP animation library + its ScrollTrigger plugin (scroll animations).
 import gsap from "gsap";
-// Import ScrollTrigger: a GSAP plugin that starts animations on scroll.
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // ------------------------------------------------------------
-// DATA: edit your content here. No need to touch the design below.
+// DATA: edit your content here. Design code is further down.
 // ------------------------------------------------------------
 
-// Your basic profile information, used in the header, hero, and contact.
+// Basic profile information.
 const profile = {
-  // Your full name.
   name: "Fahad Hussain",
-  // Your master title, used everywhere on the page.
   title: "Software Engineer | Full-Stack Developer",
-  // Short skills line shown under the big heading.
   skillsLine: "React · Next.js · Node.js · Python · FastAPI",
-  // Your small professional photo (your GitHub profile picture).
   photo: "https://avatars.githubusercontent.com/u/47312826?v=4",
-  // Your application email address.
   email: "fahadhussainfh07@gmail.com",
-  // Link to your GitHub profile.
   github: "https://github.com/fahadhussainf786",
-  // Link to your LinkedIn profile.
   linkedin: "https://www.linkedin.com/in/fahad-hussain-5a6669170",
 };
 
-// Three big proof cards shown under the hero (like clean stat cards).
-// Only true numbers: 1.5+ years, 7+ projects, 20+ REST API endpoints.
-// The ~65% RAG result stays in About/Projects below, where it belongs.
+// Three proof cards. Only true numbers.
 const highlights = [
-  // Card 1: experience. number = big text, label = uppercase title, sub = small grey line.
   { number: "1.5+", label: "Years of Experience", sub: "Full-stack development" },
-  // Card 2: projects completed, built end to end (frontend to database).
   { number: "7+", label: "Projects Completed", sub: "Web applications built end to end" },
-  // Card 3: backend proof that fits all projects, not just one project.
   { number: "20+", label: "REST API Endpoints", sub: "Secure backend systems with JWT and role-based access" },
 ];
 
-// "What I bring to a team" list in the About section.
+// About statement, word by word (for the scroll reveal effect).
+// accent: true = that word is shown in italic serif (the mixed-type look).
+const statementWords = [
+  { text: "I" }, { text: "build" }, { text: "complete", accent: true },
+  { text: "web" }, { text: "products" }, { text: "—" }, { text: "from" },
+  { text: "the" }, { text: "first", accent: true }, { text: "screen" },
+  { text: "users" }, { text: "see" }, { text: "to" }, { text: "the" },
+  { text: "APIs", accent: true }, { text: "and" }, { text: "database" },
+  { text: "behind" }, { text: "it" }, { text: "—" }, { text: "and" },
+  { text: "ship", accent: true }, { text: "them" }, { text: "to" },
+  { text: "production." },
+];
+
+// "What I bring to a team" list.
 const strengths = [
-  // Each item: a bold title, then one simple sentence.
   { title: "End-to-end ownership", text: "Interface, APIs, database, and deployment-ready code — one developer, whole feature." },
   { title: "Production AI / RAG", text: "Chunking, embeddings, vector search, and LLM pipelines that run in production, not just demos." },
   { title: "Secure APIs", text: "REST design with JWT authentication and role-based access control (RBAC)." },
   { title: "Solid data layer", text: "PostgreSQL, MongoDB, and Supabase — modelled for the product, not just the prototype." },
 ];
 
-// Tech Stack: 4 groups. Each group has a title and a list of skill names.
+// Skills accordion categories. Only technologies Fahad really uses.
 const techGroups = [
-  // Group 1: main development skills.
-  { title: "Full Stack Development", skills: ["React", "Next.js", "JavaScript", "Node.js", "Express.js", "Python", "FastAPI", "Vite", "Tailwind CSS", "HTML", "CSS"] },
-  // Group 2: AI skills.
-  { title: "AI Engineering & Tools", skills: ["LangChain", "RAG", "FAISS", "LLMs", "Embeddings", "LLM Pipelines"] },
-  // Group 3: databases.
+  { title: "Frontend", skills: ["React", "Next.js", "JavaScript", "Tailwind CSS", "HTML", "CSS", "Vite"] },
+  { title: "Backend", skills: ["Node.js", "Express.js", "Python", "FastAPI", "REST APIs"] },
   { title: "Databases", skills: ["PostgreSQL", "MongoDB", "Supabase", "SQL"] },
-  // Group 4: tools and authentication.
-  { title: "Tools & Auth", skills: ["Git", "GitHub", "GitHub Actions", "JWT", "RBAC", "REST APIs", "Railway", "Vercel"] },
+  { title: "AI Engineering", skills: ["LangChain", "RAG", "FAISS", "LLMs", "Embeddings", "LLM Pipelines"] },
+  { title: "Tools & Auth", skills: ["Git", "GitHub", "GitHub Actions", "JWT", "RBAC", "Railway", "Vercel"] },
 ];
 
-// Work experience: newest job first.
+// Work experience, newest first.
 const jobs = [
   {
-    // Date range shown on the left.
     when: "Nov 2025 — May 2026",
-    // Job title.
     role: "Full-Stack Developer",
-    // Company name and city.
     where: "Mehdi Technologies · Islamabad",
-    // Bullet points. Each string becomes one bullet line.
     points: [
       "Sole full-stack developer, owning production features end to end — frontend, backend APIs, and database.",
       "Developed and maintained 5+ web applications using React, Next.js, Node.js, Express.js, and FastAPI.",
@@ -94,26 +87,18 @@ const jobs = [
     ],
   },
   {
-    // Date range for the internship.
     when: "Dec 2023 — May 2024",
-    // Job title.
     role: "Intern",
-    // Company name.
     where: "Code Alpha",
-    // Bullet points for this job.
     points: [
       "Built a Python/FastAPI Shopify store scraper, applying clean code principles and software development best practices.",
       "Collaborated through production-style code reviews and delivery timelines.",
     ],
   },
   {
-    // Date range for independent work.
     when: "Mar 2022 — Jun 2023",
-    // Job title.
     role: "Independent Full-Stack Development",
-    // Where this work was done.
     where: "Independent",
-    // Bullet points for this period.
     points: [
       "Designed and built full-stack web applications across frontend, backend APIs, and databases.",
       "Built the foundation in React, Node.js, and Python that later production work stands on.",
@@ -121,906 +106,824 @@ const jobs = [
   },
 ];
 
-// Projects: shown one at a time with Previous / Next buttons.
+// Projects. date = small label. panel = preview background classes.
 const projects = [
   {
-    // Project name.
     title: "RAG AI Document Chatbot",
-    // Small label above the title.
     kind: "Production · Mehdi Technologies",
-    // Short description on the card.
+    date: "2025 — 2026",
     desc: "An AI assistant that answers questions from company documents — 10,000+ FAISS vectors, ~65% less manual search, answers in under 1 second.",
-    // Long description shown when "See Details" is clicked.
-    details: "Documents are split into 512-token chunks, embedded, and indexed in FAISS with 10,000+ vectors. LangChain connects retrieval and generation so every answer is grounded in the source material. In production it cut manual document search time by about 65%, with answers returned in under 1 second.",
-    // Tech line shown on the card.
+    details: "Documents are split into 512-token chunks, embedded, and indexed in FAISS with 10,000+ vectors. LangChain connects retrieval and generation so every answer is grounded in the source material.",
     tech: "Python · LangChain · RAG · FAISS · Embeddings · LLM pipelines",
-    // Project link (real GitHub repo).
     url: "https://github.com/fahadhussainf786/Fullstack-Rag-AI-chatbot",
-    // Button text: this link opens the project repo on GitHub.
     linkLabel: "View on GitHub ↗",
-    // Card header color (Tailwind gradient classes).
-    color: "from-blue-700 to-navy",
+    panel: "from-[#1a0505] via-[#12060a] to-black",
   },
   {
-    // Project name.
     title: "Multi-Portal Application",
-    // Small label above the title.
     kind: "Production · Mehdi Technologies",
-    // Short description on the card.
+    date: "2025 — 2026",
     desc: "Multiple user portals from one backend — 20+ REST endpoints secured with JWT authentication and role-based access control.",
-    // Long description for See Details.
-    details: "A platform serving multiple user portals from one backend. It exposes 20+ REST endpoints secured with JWT authentication and role-based access control (RBAC), backed by a PostgreSQL data model designed around each portal's permissions, so every role sees exactly what it should — nothing more.",
-    // Tech line on the card.
+    details: "One backend serving multiple portals, backed by a PostgreSQL data model designed around each portal's permissions, so every role sees exactly what it should — nothing more.",
     tech: "React · FastAPI · PostgreSQL · REST APIs · JWT / RBAC",
-    // Project link (GitHub profile; no public repo for this one).
     url: "https://github.com/fahadhussainf786",
-    // Button text: this project has no public repo, so say so honestly.
     linkLabel: "GitHub profile ↗",
-    // Card header color.
-    color: "from-teal-700 to-navy",
+    panel: "from-[#07131a] via-[#050a12] to-black",
   },
   {
-    // Project name.
     title: "WorkSphere Team Workspace",
-    // Small label above the title.
     kind: "Personal project",
-    // Short description on the card.
+    date: "Personal",
     desc: "A visual team project management platform — shared workspaces, tasks, and progress in one place.",
-    // Long description for See Details.
-    details: "WorkSphere is a team workspace web application for organising work together: teams create workspaces, break work into tasks, and track progress in one shared place. Built with Next.js, React, and Tailwind CSS.",
-    // Tech line on the card.
+    details: "Teams create workspaces, break work into tasks, and track progress in one shared place. Built with Next.js, React, and Tailwind CSS.",
     tech: "Next.js · React · Tailwind CSS · Workspaces · Task management",
-    // Visit Site link (real GitHub repo).
     url: "https://github.com/fahadhussainf786/Worksphere-team-management-webapp",
-    // Button text: this link opens the project repo on GitHub.
     linkLabel: "View on GitHub ↗",
-    // Card header color.
-    color: "from-violet-700 to-navy",
+    panel: "from-[#12071f] via-[#0a0614] to-black",
   },
   {
-    // Project name.
     title: "Service Booking System",
-    // Small label above the title.
     kind: "Personal project",
-    // Short description on the card.
+    date: "Personal",
     desc: "A complete booking platform — React/Vite frontend, Express and MongoDB backend, JWT auth, and a no-double-booking check.",
-    // Long description for See Details.
-    details: "A complete booking platform built end to end: a React/Vite frontend, an Express and MongoDB backend, and JWT authentication. The services and bookings API includes a no-double-booking check, so two customers can never claim the same slot — the rule is enforced in the API, not just the interface.",
-    // Tech line on the card.
+    details: "The services and bookings API includes a no-double-booking check, so two customers can never claim the same slot — the rule is enforced in the API, not just the interface.",
     tech: "React · Vite · Express · MongoDB · JWT",
-    // Visit Site link (GitHub profile).
     url: "https://github.com/fahadhussainf786",
-    // Button text: this project has no public repo, so say so honestly.
     linkLabel: "GitHub profile ↗",
-    // Card header color.
-    color: "from-amber-600 to-navy",
+    panel: "from-[#171106] via-[#100a05] to-black",
   },
   {
-    // Project name.
     title: "Shopify Store Scraper",
-    // Small label above the title.
     kind: "Code Alpha",
-    // Short description on the card.
+    date: "2023 — 2024",
     desc: "A Python/FastAPI service that scrapes Shopify store products and exports clean, structured data as CSV.",
-    // Long description for See Details.
-    details: "A Python/FastAPI service that scrapes Shopify store data and serves it back as clean, structured responses — turning messy storefront pages into product data other tools can use, with CSV export for spreadsheets and analysis.",
-    // Tech line on the card.
+    details: "Turns messy storefront pages into clean product data other tools can use, with CSV export for spreadsheets and analysis.",
     tech: "Python · FastAPI · REST APIs · CSV export",
-    // Visit Site link (real GitHub repo).
     url: "https://github.com/fahadhussainf786/Shopify-store-scraper-webapp",
-    // Button text: this link opens the project repo on GitHub.
     linkLabel: "View on GitHub ↗",
-    // Card header color.
-    color: "from-green-700 to-navy",
+    panel: "from-[#06150c] via-[#050f09] to-black",
   },
 ];
 
-// ------------------------------------------------------------
-// PAGE COMPONENT: everything the visitor sees.
-// ------------------------------------------------------------
+// Small shared class strings (keeps JSX below shorter and consistent).
+const microLabel = "text-[11px] font-semibold uppercase tracking-[0.22em]";
+const hairline = "border-white/[0.14]";
 
-// Home is the main component. Next.js shows it at the "/" address.
+// RollLink: link text rolls up letter by letter on hover (CSS only).
+// We render the word twice stacked; hover slides the stack up.
+function RollLink({ href, text, className = "", external = false }) {
+  // Split the word into single letters.
+  const letters = text.split("");
+  return (
+    // group = hovering this link triggers the letter animation inside.
+    <a
+      href={href}
+      // Open external links in a new tab, safely.
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener" : undefined}
+      className={"group inline-flex overflow-hidden leading-none " + className}
+    >
+      {/* Screen readers read this plain copy once. */}
+      <span className="sr-only">{text}</span>
+      {/* Visible letters, hidden from screen readers (aria-hidden). */}
+      <span aria-hidden="true" className="flex">
+        {letters.map((letter, i) => (
+          // Each letter column: two copies stacked, slide up on hover.
+          // transitionDelay grows per letter = the stagger/roll effect.
+          <span key={i} className="relative block overflow-hidden">
+            <span
+              className="block transition-transform duration-300 ease-out group-hover:-translate-y-full"
+              style={{ transitionDelay: i * 18 + "ms" }}
+            >
+              {/* Top copy (visible first). Space becomes a normal space width. */}
+              <span className="block">{letter === " " ? "\u00A0" : letter}</span>
+              {/* Bottom copy (rolls into view on hover). */}
+              <span className="absolute left-0 top-full block">{letter === " " ? "\u00A0" : letter}</span>
+            </span>
+          </span>
+        ))}
+      </span>
+    </a>
+  );
+}
+
+// SectionHeading: micro label with red index + huge mixed-type title.
+// titleSans = sans part, titleSerif = italic serif part.
+function SectionHeading({ index, label, titleSans, titleSerif }) {
+  return (
+    <div className="gs-heading">
+      {/* Micro label row: red (index) + grey label. */}
+      <p className={microLabel + " text-neutral-500"}>
+        <span className="text-[#E30613]">({index})</span>&nbsp;&nbsp;{label}
+      </p>
+      {/* Huge title: sans word + italic serif word, tight tracking. */}
+      <h2 className="mt-5 text-[13vw] font-medium leading-[0.95] tracking-[-0.03em] text-neutral-100 sm:text-7xl lg:text-8xl">
+        {titleSans} <span className="font-serif italic font-normal tracking-normal">{titleSerif}</span>
+      </h2>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------
+// PAGE COMPONENT
+// ------------------------------------------------------------
 export default function Home() {
-  // current = index (0,1,2...) of the project shown in the carousel.
-  // setCurrent = function to change it. Start at 0 = first project.
-  const [current, setCurrent] = useState(0);
-  // showDetails = true/false: is the long project description open?
-  const [showDetails, setShowDetails] = useState(false);
-  // copied = true for 2 seconds after the Copy email button is clicked.
+  // activeProject = which project preview is showing (0 = first).
+  const [activeProject, setActiveProject] = useState(0);
+  // openSkill = which accordion category is open (0 = Frontend).
+  const [openSkill, setOpenSkill] = useState(0);
+  // copied = "Copied" feedback on the copy-email button.
   const [copied, setCopied] = useState(false);
+  // progress = scroll percentage 0-100 for the left counter.
+  const [progress, setProgress] = useState(0);
+  // cursorRef = the VIEW PROJECT pill that follows the mouse.
+  const cursorRef = useRef(null);
+  // previewRef = the project preview panel (mouse area).
+  const previewRef = useRef(null);
+  // quickTo functions for smooth cursor following (set in useEffect).
+  const cursorMove = useRef(null);
 
-  // project = the currently selected project object from the list above.
-  const project = projects[current];
+  // The project object currently shown in the preview.
+  const project = projects[activeProject];
 
-  // ------------------------------------------------------------
-  // GSAP ANIMATIONS: a different gentle style for each section.
-  // Content is visible by default. GSAP only adds movement in the
-  // browser, so if JavaScript fails, everything still shows.
-  // ------------------------------------------------------------
-  // useEffect runs once after the page first appears on screen.
+  // ----------------------------------------------------------
+  // ALL GSAP ANIMATIONS (run once after page appears)
+  // ----------------------------------------------------------
   useEffect(() => {
-    // Check the visitor's device setting for reduced motion.
-    // If they asked for less animation, we skip GSAP completely.
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // If reduced motion is on, stop here. Page stays clean and still.
-    if (reduceMotion) return;
+    // If the visitor asked their device for less motion, skip everything.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Register ScrollTrigger so GSAP knows how to watch scrolling.
+    // Tell GSAP to use the ScrollTrigger plugin.
     gsap.registerPlugin(ScrollTrigger);
 
-    // gsap.context collects all animations so we can clean them up later.
+    // matchMedia lets us use different animation on desktop vs phone.
+    const mm = gsap.matchMedia();
+
+    // gsap.context collects animations so cleanup can undo them all.
     const ctx = gsap.context(() => {
-      // HERO: profile card + heading fade up gently, one after the other.
-      // gsap.from = animate FROM these values TO the normal position.
-      gsap.from(".gs-hero", {
-        // Start fully transparent.
-        opacity: 0,
-        // Start 28px lower, then rise into place.
-        y: 28,
-        // Each animation lasts 0.9 seconds.
-        duration: 0.9,
-        // ease-out style: fast start, soft landing. No bounce.
-        ease: "power3.out",
-        // Wait 0.15s between the two hero pieces (stagger effect).
-        stagger: 0.15,
+      // ---- HERO INTRO (after the preloader wipe) ----
+      // Corner labels + name fade/rise in with a small stagger.
+      gsap.from(".gs-hero-in", {
+        opacity: 0, y: 26, duration: 0.9, ease: "power3.out",
+        stagger: 0.08, delay: 0.55,
       });
 
-      // METRIC CARDS: slide up one by one when scrolled into view.
+      // ---- PINNED HERO SCRUB (desktop only) ----
+      // mm.add runs this only on screens 768px and wider.
+      mm.add("(min-width: 768px)", () => {
+        // The final hero line starts hidden (set by JS, so no-JS still shows it).
+        gsap.set(".hero-final-line", { opacity: 0, y: 30 });
+        // Timeline tied to scroll (scrub = animation follows scrollbar).
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".hero-section", // Watch the hero section.
+            start: "top top",         // Start when hero top hits screen top.
+            end: "+=150%",            // Scroll distance = 150% of screen height.
+            scrub: 0.6,               // 0.6s smoothing = buttery, no lag.
+            pin: true,                // Pin hero in place while scrubbing.
+            anticipatePin: 1,         // Avoids a small jump when pin starts.
+          },
+        });
+        // Corner text + bottom bar fade away first.
+        tl.to(".hero-corner", { opacity: 0, y: -20, duration: 0.25, ease: "none" }, 0);
+        // Name words split apart and grow, cropping at screen edges.
+        tl.to(".hero-word-left", { xPercent: -55, scale: 1.4, duration: 1, ease: "none" }, 0);
+        tl.to(".hero-word-right", { xPercent: 55, scale: 1.4, duration: 1, ease: "none" }, 0);
+        // Center photo panel grows from small pill to large panel.
+        tl.fromTo(".hero-media",
+          { scale: 0.3 },
+          { scale: 1, duration: 1, ease: "none" }, 0);
+        // Photo inside settles from slight zoom to normal.
+        tl.fromTo(".hero-media img",
+          { scale: 1.25 },
+          { scale: 1, duration: 1, ease: "none" }, 0);
+        // Final italic line fades in over the panel at the end.
+        tl.to(".hero-final-line", { opacity: 1, y: 0, duration: 0.3, ease: "none" }, 0.75);
+      });
+
+      // ---- HERO ON PHONE: no pin (keeps touch scroll fast) ----
+      mm.add("(max-width: 767px)", () => {
+        // Simple gentle rise of the media panel when it appears.
+        gsap.from(".hero-media", {
+          opacity: 0, y: 40, scale: 0.94, duration: 0.9, ease: "power3.out",
+          scrollTrigger: { trigger: ".hero-media", start: "top 92%" },
+        });
+        // Final line is just visible on phone (no scrub needed).
+        gsap.set(".hero-final-line", { opacity: 1 });
+      });
+
+      // ---- ABOUT STATEMENT: word-by-word scrub reveal ----
+      // Each word starts faint (JS-set) and brightens as you scroll.
+      gsap.fromTo(".statement-word",
+        { opacity: 0.15, y: 8 },
+        {
+          opacity: 1, y: 0, ease: "none", stagger: 0.06,
+          scrollTrigger: {
+            trigger: ".statement", start: "top 80%", end: "bottom 45%",
+            scrub: 0.6,
+          },
+        });
+
+      // ---- RED CURVE: slow parallax drift behind Projects/Skills ----
+      gsap.fromTo(".red-curve",
+        { yPercent: -6 },
+        {
+          yPercent: 6, ease: "none",
+          scrollTrigger: {
+            trigger: ".curve-wrap", start: "top bottom", end: "bottom top",
+            scrub: 0.6,
+          },
+        });
+
+      // ---- SECTION HEADINGS + FADE BLOCKS: gentle rise ----
+      gsap.utils.toArray(".gs-heading, .gs-fade").forEach((el) => {
+        gsap.from(el, {
+          opacity: 0, y: 36, duration: 0.9, ease: "power3.out",
+          scrollTrigger: { trigger: el, start: "top 88%" },
+        });
+      });
+
+      // ---- METRIC CARDS: slide up staggered ----
       gsap.from(".gs-metric", {
-        // Start transparent.
-        opacity: 0,
-        // Start 36px lower.
-        y: 36,
-        // Slightly smaller at start, grows to normal size.
-        scale: 0.97,
-        // Duration in seconds.
-        duration: 0.8,
-        // Soft landing ease.
-        ease: "power3.out",
-        // Cards appear one after another, 0.15s apart.
-        stagger: 0.15,
-        // ScrollTrigger: start when card top reaches 88% of screen height.
-        scrollTrigger: { trigger: ".gs-metric", start: "top 88%" },
+        opacity: 0, y: 44, duration: 0.85, ease: "power3.out", stagger: 0.14,
+        scrollTrigger: { trigger: ".gs-metric", start: "top 90%" },
       });
 
-      // SECTION HEADINGS: simple fade-up, same calm style everywhere.
-      // toArray turns all heading elements into a list we can loop over.
-      gsap.utils.toArray(".gs-heading").forEach((heading) => {
-        // Animate this one heading.
-        gsap.from(heading, {
-          // Start transparent.
-          opacity: 0,
-          // Start 24px lower.
-          y: 24,
-          // Duration in seconds.
-          duration: 0.8,
-          // Soft landing ease.
-          ease: "power3.out",
-          // Start when this heading scrolls near the bottom of the screen.
-          scrollTrigger: { trigger: heading, start: "top 90%" },
+      // ---- PROJECT LIST: scrolling sets the active preview ----
+      gsap.utils.toArray(".project-row").forEach((row, index) => {
+        ScrollTrigger.create({
+          trigger: row,
+          start: "top 55%",   // Active when row reaches screen middle.
+          end: "bottom 45%",
+          // Fires when scrolling down into the row, or back up into it.
+          onEnter: () => setActiveProject(index),
+          onEnterBack: () => setActiveProject(index),
         });
       });
 
-      // ABOUT LEFT: text slides in from the left.
-      gsap.from(".gs-about", {
-        // Start transparent.
-        opacity: 0,
-        // Start 40px to the left.
-        x: -40,
-        // Duration in seconds.
-        duration: 0.9,
-        // Soft landing ease.
-        ease: "power3.out",
-        // Start when the About text scrolls into view.
-        scrollTrigger: { trigger: ".gs-about", start: "top 85%" },
+      // ---- EXPERIENCE ROWS: fade/slide stagger ----
+      gsap.from(".gs-job", {
+        opacity: 0, y: 34, duration: 0.8, ease: "power3.out", stagger: 0.12,
+        scrollTrigger: { trigger: ".gs-job", start: "top 90%" },
       });
 
-      // ABOUT RIGHT: strengths list slides in from the right (different side).
-      gsap.from(".gs-about-right", {
-        // Start transparent.
-        opacity: 0,
-        // Start 40px to the right.
-        x: 40,
-        // Duration in seconds.
-        duration: 0.9,
-        // Soft landing ease.
-        ease: "power3.out",
-        // Start when the strengths list scrolls into view.
-        scrollTrigger: { trigger: ".gs-about-right", start: "top 85%" },
-      });
-
-      // TECH STACK PANEL: whole dark panel fades up first.
-      gsap.from(".gs-panel", {
-        // Start transparent.
-        opacity: 0,
-        // Start 32px lower.
-        y: 32,
-        // Duration in seconds.
-        duration: 0.9,
-        // Soft landing ease.
-        ease: "power3.out",
-        // Start when the panel scrolls into view.
-        scrollTrigger: { trigger: ".gs-panel", start: "top 85%" },
-      });
-
-      // TECH TILES: small tiles pop in with a quick stagger (different style).
-      gsap.from(".gs-tech", {
-        // Start transparent.
-        opacity: 0,
-        // Start at 85% size, grow to 100%.
-        scale: 0.85,
-        // Short duration because tiles are small.
-        duration: 0.45,
-        // Soft landing ease.
-        ease: "power2.out",
-        // Tiny 0.03s gap between tiles creates a wave effect.
-        stagger: 0.03,
-        // Start when the panel scrolls into view.
-        scrollTrigger: { trigger: ".gs-panel", start: "top 80%" },
-      });
-
-      // EXPERIENCE JOBS: alternate sides — job 1 from left, job 2 from right, job 3 left.
-      gsap.utils.toArray(".gs-job").forEach((job, index) => {
-        // Animate this one job row.
-        gsap.from(job, {
-          // Start transparent.
-          opacity: 0,
-          // Even index (0,2) from left (-36), odd index (1) from right (+36).
-          x: index % 2 === 0 ? -36 : 36,
-          // Duration in seconds.
-          duration: 0.85,
-          // Soft landing ease.
-          ease: "power3.out",
-          // Start when this job scrolls into view.
-          scrollTrigger: { trigger: job, start: "top 88%" },
-        });
-      });
-
-      // PROJECT CARD: fade and rise when the Projects section appears.
-      gsap.from("#project-card", {
-        // Start transparent.
-        opacity: 0,
-        // Start 40px lower.
-        y: 40,
-        // Duration in seconds.
-        duration: 0.9,
-        // Soft landing ease.
-        ease: "power3.out",
-        // Start when the card scrolls into view.
-        scrollTrigger: { trigger: "#project-card", start: "top 85%" },
-      });
-
-      // EDUCATION: degree card + next-step text fade up one after the other.
-      gsap.from(".gs-edu", {
-        // Start transparent.
-        opacity: 0,
-        // Start 32px lower.
-        y: 32,
-        // Duration in seconds.
-        duration: 0.85,
-        // Soft landing ease.
-        ease: "power3.out",
-        // Second block follows 0.15s after the first.
-        stagger: 0.15,
-        // Start when the first education block scrolls into view.
-        scrollTrigger: { trigger: ".gs-edu", start: "top 88%" },
-      });
-
-      // CONTACT BOX: gentle scale-up, a calm final section style.
-      gsap.from(".gs-contact", {
-        // Start transparent.
-        opacity: 0,
-        // Start at 97% size, grow to full size.
-        scale: 0.97,
-        // Start slightly lower too.
-        y: 24,
-        // Duration in seconds.
-        duration: 0.9,
-        // Soft landing ease.
-        ease: "power3.out",
-        // Start when the contact box scrolls into view.
-        scrollTrigger: { trigger: ".gs-contact", start: "top 88%" },
+      // ---- FOOTER NAME: rises slightly as footer appears ----
+      gsap.from(".footer-name", {
+        yPercent: 24, opacity: 0.4, duration: 1, ease: "power3.out",
+        scrollTrigger: { trigger: ".footer-name", start: "top 98%" },
       });
     });
 
-    // Cleanup: when the page component is removed, undo all animations.
-    // This stops duplicate animations if the page re-renders.
-    return () => ctx.revert();
-  }, []); // Empty list [] means: run this effect only once, on first load.
+    // Cursor pill: quickTo = smooth follow with a tiny bit of lag (feels premium).
+    if (cursorRef.current) {
+      // Center the pill on the mouse point.
+      gsap.set(cursorRef.current, { xPercent: -50, yPercent: -50 });
+      // Store the two mover functions for the mouse handler below.
+      cursorMove.current = {
+        x: gsap.quickTo(cursorRef.current, "x", { duration: 0.35, ease: "power3.out" }),
+        y: gsap.quickTo(cursorRef.current, "y", { duration: 0.35, ease: "power3.out" }),
+      };
+    }
 
-  // PROJECT CHANGE ANIMATION: runs every time "current" project changes.
+    // Cleanup on unmount: undo animations + media queries.
+    return () => { ctx.revert(); mm.revert(); };
+  }, []);
+
+  // ----------------------------------------------------------
+  // SCROLL PROGRESS COUNTER (left rail, desktop)
+  // ----------------------------------------------------------
   useEffect(() => {
-    // Respect reduced-motion setting here too.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // Find the project card element by its id.
-    const card = document.getElementById("project-card");
-    // If the card is not on screen yet, do nothing.
-    if (!card) return;
-    // fromTo = animate FROM first values TO second values.
-    gsap.fromTo(
-      // The element to animate.
-      card,
-      // Start: slightly transparent and 18px to the right.
-      { opacity: 0.35, x: 18 },
-      // End: fully visible in normal place, 0.45 seconds, soft ease.
-      { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }
-    );
-  }, [current]); // [current] means: re-run whenever the selected project changes.
+    // ticking flag = only one update per animation frame (no lag).
+    let ticking = false;
+    // This runs on every scroll event.
+    function onScroll() {
+      // If an update is already queued, skip.
+      if (ticking) return;
+      ticking = true;
+      // requestAnimationFrame = run just before next screen paint.
+      requestAnimationFrame(() => {
+        // Total scrollable distance of the page.
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        // Percentage scrolled, rounded to a whole number.
+        const pct = max > 0 ? Math.round((window.scrollY / max) * 100) : 0;
+        // Only re-render when the number actually changed.
+        setProgress((old) => (old === pct ? old : pct));
+        ticking = false;
+      });
+    }
+    // Listen to scroll. passive:true = browser never waits for us (fast).
+    window.addEventListener("scroll", onScroll, { passive: true });
+    // Run once so the counter is right on load.
+    onScroll();
+    // Cleanup: stop listening when component is removed.
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  // This function runs when the "Next" arrow is clicked.
-  function nextProject() {
-    // Move to the next index. "% projects.length" wraps back to 0 at the end.
-    // Example: current 4, length 5 -> (4 + 1) % 5 = 0 (first project again).
-    setCurrent((current + 1) % projects.length);
-    // Close the details text when changing project.
-    setShowDetails(false);
+  // Mouse move over the project preview: move the VIEW PROJECT pill.
+  function handlePreviewMouse(event) {
+    // Only on devices with a real mouse (hover) — skip touch.
+    if (!window.matchMedia("(hover: hover)").matches) return;
+    // Position relative to the preview panel.
+    const rect = previewRef.current.getBoundingClientRect();
+    // Send the pill to the mouse point (quickTo smooths it).
+    if (cursorMove.current) {
+      cursorMove.current.x(event.clientX - rect.left);
+      cursorMove.current.y(event.clientY - rect.top);
+    }
   }
 
-  // This function runs when the "Previous" arrow is clicked.
-  function prevProject() {
-    // Move back one. Adding length first keeps the number positive.
-    // Example: current 0 -> (0 - 1 + 5) % 5 = 4 (last project).
-    setCurrent((current - 1 + projects.length) % projects.length);
-    // Close the details text when changing project.
-    setShowDetails(false);
-  }
-
-  // This function runs when a dot under the carousel is clicked.
-  // "index" is the number of the dot that was clicked.
-  function goToProject(index) {
-    // Show the project with that index.
-    setCurrent(index);
-    // Close the details text when changing project.
-    setShowDetails(false);
-  }
-
-  // This function runs when "Copy email" is clicked.
+  // Copy email button.
   async function copyEmail() {
-    // "try" means: attempt this, and if it fails, run the "catch" part.
     try {
-      // Ask the browser to copy the email text to the clipboard.
-      // "await" means wait until copying is finished.
       await navigator.clipboard.writeText(profile.email);
-      // Show "Copied" on the button.
       setCopied(true);
-      // After 2000 milliseconds (2 seconds), change the button back.
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // If copying failed (old browser), do nothing. Email is visible anyway.
       setCopied(false);
     }
   }
 
-  // Everything inside return (...) is JSX: HTML-like code React renders.
-  // className is used instead of class (class is a reserved word in JavaScript).
+  // ============================================================
+  // JSX: everything the visitor sees
+  // ============================================================
   return (
-    // Outer wrapper div for the whole page.
-    <div>
-      {/* ---------- HEADER: top bar, stays visible while scrolling ---------- */}
-      {/* sticky top-0 = sticks to top. z-10 = stays above other content. */}
-      {/* border-b = bottom border line. bg-white/90 = slightly see-through white. */}
-      {/* backdrop-blur = blur effect behind the header. */}
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
-        {/* Inner container: max-w-5xl = max width, mx-auto = center it, px-5 = side padding. */}
-        {/* flex = row layout. items-center = vertical center. justify-between = spread apart. */}
-        {/* py-3 = top/bottom padding. */}
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
-          {/* Left side: photo + name. href="#top" scrolls to page top. */}
-          <a href="#top" className="flex items-center gap-3">
-            {/* Small round photo. h-10 w-10 = 40px size. rounded-full = circle. */}
-            {/* object-cover = crop photo to fill the circle without stretching. */}
-            <img src={profile.photo} alt="Fahad Hussain" className="h-10 w-10 rounded-full object-cover" />
-            {/* Name in bold navy text. */}
-            <span className="font-bold text-navy">{profile.name}</span>
-          </a>
-          {/* Middle navigation links. hidden on small phones, flex row on md screens and up. */}
-          <nav className="hidden gap-6 text-sm font-medium text-slate-600 md:flex">
-            {/* Each link scrolls to a section id further down the page. */}
-            <a href="#about" className="transition hover:text-accent">About</a>
-            <a href="#skills" className="transition hover:text-accent">Skills</a>
-            <a href="#experience" className="transition hover:text-accent">Experience</a>
-            <a href="#projects" className="transition hover:text-accent">Projects</a>
-            <a href="#education" className="transition hover:text-accent">Education</a>
+    <div className="bg-[#050505] text-neutral-200 antialiased selection:bg-[#E30613] selection:text-white">
+
+      {/* ---------- PRELOADER (CSS-only wipe, never blocks content) ---------- */}
+      {/* Fixed black layer. CSS animation wipes it up after a short hold. */}
+      {/* If JS fails it still wipes (pure CSS). Reduced-motion hides it. */}
+      <div className="preloader fixed inset-0 z-[60] flex items-center justify-center bg-[#050505]" aria-hidden="true">
+        <p className="text-3xl text-neutral-100">
+          Fahad <span className="font-serif italic">Hussain</span>
+          <span className="text-neutral-500">.</span>
+        </p>
+      </div>
+
+      {/* ---------- TOP BAR ---------- */}
+      {/* Fixed, mix-blend-difference keeps it readable over light sections. */}
+      <header className="fixed inset-x-0 top-0 z-50 mix-blend-difference">
+        <div className="flex items-center justify-between px-5 py-5 md:px-10">
+          {/* Name mark, roll effect on hover. */}
+          <RollLink href="#top" text="Fahad Hussain" className="text-sm font-semibold text-white" />
+          {/* Nav links (hidden on phone). */}
+          <nav className={"hidden gap-8 text-white md:flex " + microLabel}>
+            <RollLink href="#about" text="About" />
+            <RollLink href="#projects" text="Projects" />
+            <RollLink href="#skills" text="Skills" />
+            <RollLink href="#experience" text="Experience" />
           </nav>
-          {/* Right side: Contact button. bg-navy = navy background, text-white = white text. */}
-          {/* rounded-full = pill shape. px-4 py-2 = padding. hover:bg-accent = blue on hover. */}
-          <a href="#contact" className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white transition hover:bg-accent">
-            Contact
-          </a>
+          {/* Contact link. */}
+          <RollLink href="#contact" text="Contact" className={"text-white " + microLabel} />
         </div>
       </header>
 
-      {/* ---------- HERO: first big section ---------- */}
-      {/* id="top" is the target of the logo link. fade-up = our CSS animation. */}
-      <section id="top" className="mx-auto max-w-5xl px-6 pb-20 pt-16">
-        {/* Grid: 1 column on phone, 3 columns on large screens (lg:grid-cols-3). */}
-        {/* gap-10 = space between columns. */}
-        <div className="grid gap-12 lg:grid-cols-3">
-          {/* Left column: profile card. lg:col-span-1 = takes 1 of 3 columns. */}
-          <aside className="gs-hero rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm">
-            {/* Photo, name, title in a row. */}
-            <div className="flex items-center gap-4">
-              {/* Bigger round photo: h-20 w-20 = 80px. */}
-              <img src={profile.photo} alt="Portrait of Fahad Hussain" className="h-20 w-20 rounded-full object-cover" />
-              {/* Name and title stacked vertically. */}
-              <div>
-                {/* Name, bold navy. */}
-                <p className="text-lg font-bold text-navy">{profile.name}</p>
-                {/* Title, smaller grey text. */}
-                <p className="text-sm text-slate-500">{profile.title}</p>
-              </div>
-            </div>
-            {/* Status rows. mt-6 = margin top. space-y-3 = vertical gap between rows. */}
-            <div className="mt-6 space-y-3 text-sm">
-              {/* Row 1: status. flex justify-between = label left, value right. */}
-              <div className="flex justify-between border-b border-slate-100 pb-3">
-                {/* Label in grey. */}
-                <span className="text-slate-400">Status</span>
-                {/* Value with a green dot. items-center = align dot and text. */}
-                <span className="flex items-center gap-2 font-semibold text-navy">
-                  {/* Green dot: h-2 w-2 size, rounded-full circle, bg-green-500 color. */}
-                  <span className="h-2 w-2 rounded-full bg-green-500"></span>
-                  Open to work
-                </span>
-              </div>
-              {/* Row 2: degree. */}
-              <div className="flex justify-between">
-                {/* Label in grey. */}
-                <span className="text-slate-400">Degree</span>
-                {/* Value in bold navy. */}
-                <span className="font-semibold text-navy">BS Software Eng.</span>
-              </div>
-            </div>
-            {/* Profile links row: GitHub, LinkedIn, Email. */}
-            {/* mt-6 margin top, flex row, gap-2 spacing, text-sm small text. */}
-            <div className="mt-6 flex gap-2 text-sm font-semibold">
-              {/* GitHub link. target="_blank" opens a new tab. rel protects the page. */}
-              <a href={profile.github} target="_blank" rel="noopener" className="rounded-full border border-slate-300 px-3 py-1 transition hover:border-accent hover:text-accent">GitHub</a>
-              {/* LinkedIn link, same style. */}
-              <a href={profile.linkedin} target="_blank" rel="noopener" className="rounded-full border border-slate-300 px-3 py-1 transition hover:border-accent hover:text-accent">LinkedIn</a>
-              {/* Email link. mailto: opens the visitor's email app. */}
-              <a href={"mailto:" + profile.email} className="rounded-full border border-slate-300 px-3 py-1 transition hover:border-accent hover:text-accent">Email</a>
-            </div>
-          </aside>
+      {/* ---------- LEFT PROGRESS COUNTER + RIGHT RAIL (desktop) ---------- */}
+      {/* Left: (NN) percent, fixed middle-left. */}
+      <div className={"fixed left-5 top-1/2 z-40 hidden -translate-y-1/2 text-neutral-500 lg:block " + microLabel} aria-hidden="true">
+        ({String(progress).padStart(2, "0")})
+      </div>
+      {/* Right: thin rail with red fill showing scroll progress. */}
+      <div className="fixed right-5 top-1/2 z-40 hidden h-40 w-px -translate-y-1/2 bg-white/15 lg:block" aria-hidden="true">
+        {/* Red fill height = progress %. Transform scaleY = GPU-friendly. */}
+        <div
+          className="h-full w-full origin-top bg-[#E30613]"
+          style={{ transform: "scaleY(" + progress / 100 + ")" }}
+        ></div>
+      </div>
 
-          {/* Right area: big heading. lg:col-span-2 = takes 2 of 3 columns. */}
-          <div className="gs-hero lg:col-span-2">
-            {/* Small label above heading. tracking-widest = wide letter spacing. */}
-            <p className="text-sm font-semibold uppercase tracking-widest text-accent">Fahad Hussain — Portfolio</p>
-            {/* Main heading. font-serif = elegant font. text-5xl/6xl = very big. */}
-            {/* leading-tight = tight line spacing. text-navy = navy color. */}
-            <h1 className="mt-4 font-serif text-5xl leading-tight text-navy md:text-6xl">
-              Software Engineer <span className="text-accent">|</span> Full-Stack Developer
-            </h1>
-            {/* Skills line under heading. */}
-            <p className="mt-4 text-lg font-medium text-slate-500">{profile.skillsLine}</p>
-            {/* Intro paragraph. max-w-2xl limits width so lines stay readable. */}
-            <p className="mt-5 max-w-2xl text-[17px] leading-8 text-slate-600">
-              I&rsquo;m a Software Engineer building web applications end to end — frontend interfaces,
-              backend APIs, databases, and authentication — and shipping production features that hold up in real use.
-            </p>
-            {/* Buttons row. mt-8 margin top, flex row, gap-3 spacing. */}
-            <div className="mt-8 flex flex-wrap gap-3">
-              {/* Solid navy button linking to projects. */}
-              <a href="#projects" className="rounded-full bg-navy px-6 py-3 font-semibold text-white transition hover:bg-accent">View my work →</a>
-              {/* Outline button linking to contact. */}
-              <a href="#contact" className="rounded-full border border-slate-300 px-6 py-3 font-semibold text-navy transition hover:border-accent hover:text-accent">Get in touch</a>
-            </div>
-          </div>
+      {/* ---------- HERO ---------- */}
+      {/* Pinned on desktop by GSAP. overflow-hidden crops the huge name. */}
+      <section id="top" className="hero-section relative flex min-h-screen flex-col overflow-hidden px-5 pt-24 md:px-10">
+        {/* Top-left corner manifesto (fades out during pin scrub). */}
+        <div className="hero-corner gs-hero-in max-w-xs">
+          <p className={microLabel + " text-[#E30613]"}>Software Engineer</p>
+          <p className="mt-3 text-sm leading-6 text-neutral-400">
+            I build complete web products — frontend interfaces, backend APIs,
+            databases, and authentication — and ship them to production.
+          </p>
+          <p className={"mt-4 text-neutral-500 " + microLabel}>{profile.skillsLine}</p>
         </div>
 
-        {/* Proof cards row: 1 column on phone, 3 clean cards on medium screens and up. */}
-        {/* mt-16 = margin top. gap-5 = space between cards. */}
-        <div className="mt-16 grid gap-5 md:grid-cols-3">
-          {/* .map loops over the highlights list and creates one card per item. */}
+        {/* Center stage: media panel behind, huge name in front. */}
+        <div className="relative flex flex-1 items-center justify-center py-16">
+          {/* Media panel: pill/oval mask, grayscale photo, scales on scrub. */}
+          <div className="hero-media relative aspect-[16/10] w-[min(88vw,860px)] overflow-hidden rounded-[999px]">
+            {/* Photo fills the panel. grayscale = black & white (static, cheap). */}
+            <img
+              src={profile.photo}
+              alt="Portrait of Fahad Hussain"
+              className="h-full w-full object-cover grayscale"
+            />
+            {/* Dark overlay so white text over it stays readable. */}
+            <div className="absolute inset-0 bg-black/35"></div>
+            {/* Final line over media (fades in at end of pin scrub). */}
+            <p className="hero-final-line absolute inset-0 flex items-center justify-center px-8 text-center font-serif text-3xl italic text-white md:text-5xl">
+              I build complete web products.
+            </p>
+          </div>
+
+          {/* "+" corner marks around the panel (decorative). */}
+          <span className="absolute left-[6%] top-[12%] text-neutral-500" aria-hidden="true">+</span>
+          <span className="absolute right-[6%] top-[12%] text-neutral-500" aria-hidden="true">+</span>
+          <span className="absolute bottom-[12%] left-[6%] text-neutral-500" aria-hidden="true">+</span>
+          <span className="absolute bottom-[12%] right-[6%] text-neutral-500" aria-hidden="true">+</span>
+
+          {/* Huge name: sans "Fahad" + italic serif "Hussain" + grey dot. */}
+          {/* Words split apart during the pin scrub. pointer-events-none so */}
+          {/* it never blocks clicks. whitespace-nowrap keeps one line. */}
+          <h1 className="gs-hero-in pointer-events-none absolute z-10 whitespace-nowrap text-[13.5vw] font-medium leading-none tracking-[-0.03em] text-neutral-100">
+            <span className="hero-word-left inline-block">Fahad</span>{" "}
+            <span className="hero-word-right inline-block font-serif italic font-normal tracking-normal">
+              Hussain<span className="text-neutral-500">.</span>
+            </span>
+          </h1>
+        </div>
+
+        {/* Bottom hairline bar: title left, socials right (fades on scrub). */}
+        <div className={"hero-corner gs-hero-in flex flex-wrap items-center justify-between gap-4 border-t py-5 " + hairline}>
+          <p className={microLabel + " text-neutral-400"}>{profile.title}</p>
+          <div className={"flex gap-8 text-neutral-300 " + microLabel}>
+            <RollLink href={profile.github} text="GitHub" external />
+            <RollLink href={profile.linkedin} text="LinkedIn" external />
+            <RollLink href={"mailto:" + profile.email} text="Email" />
+          </div>
+          <p className={microLabel + " hidden text-neutral-500 md:block"}>Scroll to explore ↓</p>
+        </div>
+      </section>
+
+      {/* ---------- METRICS ---------- */}
+      <section className="px-5 py-20 md:px-10 md:py-28">
+        <div className="grid gap-4 md:grid-cols-3">
           {highlights.map((item, index) => (
-            // key helps React track list items. gs-metric is the GSAP animation hook.
-            // rounded-3xl = soft round corners. bg-slate-50 = very light grey card.
-            // border-slate-200/70 = soft light border. p-8 = comfortable inner padding.
-            <div key={index} className="gs-metric rounded-3xl border border-slate-200/70 bg-slate-50 p-8">
-              {/* Big bold number, like the reference card style but our true number. */}
-              <p className="text-5xl font-extrabold tracking-tight text-navy">{item.number}</p>
-              {/* Uppercase label under the number. tracking-wide = spaced letters. */}
-              <p className="mt-3 text-sm font-bold uppercase tracking-wide text-navy">{item.label}</p>
-              {/* Small grey sub line explaining the number in simple words. */}
-              <p className="mt-1.5 text-sm leading-6 text-slate-400">{item.sub}</p>
+            // Dark card: near-black grey, hairline border, big number.
+            <div key={index} className="gs-metric rounded-3xl border border-white/10 bg-[#101010] p-8 md:p-10">
+              <p className="text-6xl font-extrabold tracking-tight text-neutral-100">{item.number}</p>
+              <p className="mt-4 text-sm font-bold uppercase tracking-wide text-neutral-200">{item.label}</p>
+              <p className="mt-2 text-sm leading-6 text-neutral-500">{item.sub}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* ---------- ABOUT ---------- */}
-      {/* id="about" is the target of the About nav link. bg-soft = light background. */}
-      <section id="about" className="bg-soft">
-        {/* Centered container with vertical padding py-20. */}
-        <div className="mx-auto max-w-5xl px-6 py-24">
-          {/* Small section label: number + name. */}
-          <p className="text-sm font-semibold uppercase tracking-widest text-accent">01 — Profile</p>
-          {/* Section heading. */}
-          <h2 className="gs-heading mt-3 font-serif text-4xl text-navy md:text-5xl">About Me</h2>
-          {/* Lead line under heading. */}
-          <p className="mt-3 text-xl text-slate-500">Building products end to end.</p>
-          {/* Two columns on large screens: text left, strengths right. */}
-          <div className="mt-10 grid gap-12 lg:grid-cols-2">
-            {/* Left column: paragraphs. space-y-5 = gap between paragraphs. */}
-            <div className="space-y-5 text-[17px] leading-8 text-slate-600">
-              {/* Serif lead paragraph. */}
-              <p className="font-serif text-2xl leading-snug text-navy">
-                I build complete web products — from the first screen users see
-                to the APIs and database behind it — and ship them to production.
-              </p>
-              {/* Normal paragraph. <strong> makes words bold. */}
-              <p>
-                As the sole full-stack developer at Mehdi Technologies, I owned features
-                end to end. A <strong>Software Engineer</strong> building web applications — frontend
-                interfaces, backend APIs, databases, and authentication. I have worked with a variety
-                of technologies, but mostly I build with <strong>React, Node.js, Express, Python, and FastAPI</strong> —
-                and I&rsquo;m not attached to any particular stack.
-              </p>
-              {/* Normal paragraph. */}
-              <p>
-                The most important part of software development is understanding the problem and
-                choosing the right tools to build <strong>scalable, reliable solutions</strong>. That includes
-                an AI document chatbot that answers in under a second, in production.
-              </p>
-            </div>
-            {/* Right column: strengths list. gs-about-right slides in from the right. */}
-            <div className="gs-about-right">
-              {/* Small heading above the list. */}
-              <h3 className="text-lg font-bold text-navy">What I bring to a team</h3>
-              {/* Numbered list. mt-5 margin top, space-y-5 gaps. */}
-              <ol className="mt-5 space-y-5">
-                {/* Loop over strengths. index + 1 gives numbers 1,2,3,4. */}
-                {strengths.map((item, index) => (
-                  // One list row: number circle + text. flex row, gap-4 spacing.
-                  <li key={index} className="flex gap-4">
-                    {/* Number circle: fixed size, navy bg, white number, centered. */}
-                    {/* shrink-0 stops the circle from squashing on small screens. */}
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white">
-                      {index + 1}
-                    </span>
-                    {/* Title bold navy, then normal text after it. */}
-                    <p className="leading-8 text-slate-600">
-                      <strong className="text-navy">{item.title}. </strong>
-                      {item.text}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- TECH STACK ---------- */}
-      {/* id="skills" is the target of the Skills nav link. */}
-      <section id="skills" className="mx-auto max-w-5xl px-6 py-24">
-        {/* Small section label. */}
-        <p className="text-sm font-semibold uppercase tracking-widest text-accent">02 — Skills</p>
-        {/* Giant heading, like the old design but simple. */}
-        <h2 className="gs-heading mt-3 font-serif text-5xl tracking-tight text-navy md:text-7xl">
-          TECH <span className="text-accent">STACK</span>
-        </h2>
-        {/* Lead sentence under heading. */}
-        <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-500">
-          The tools I reach for to design, build, and ship complete products — frontend interfaces,
-          backend APIs, databases, and production AI.
+      <section id="about" className="px-5 py-20 md:px-10 md:py-32">
+        <SectionHeading index="01" label="Profile" titleSans="About" titleSerif="me" />
+        {/* Statement: big mixed-type text, word-by-word scrub reveal. */}
+        <p className="statement mt-14 max-w-5xl text-[28px] font-medium leading-[1.25] tracking-[-0.01em] text-neutral-100 md:text-[40px]">
+          {statementWords.map((word, i) => (
+            // Each word is a span so GSAP can brighten them one by one.
+            <span
+              key={i}
+              className={"statement-word inline-block " + (word.accent ? "font-serif italic font-normal" : "")}
+            >
+              {word.text}&nbsp;
+            </span>
+          ))}
         </p>
-        {/* Dark navy panel holding the 4 skill groups. rounded-3xl = big round corners. */}
-        <div className="gs-panel mt-12 rounded-3xl bg-navy p-8 md:p-10">
-          {/* Grid: 1 column phone, 2 columns small screens, 4 columns large. */}
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            {/* Loop over the 4 tech groups. */}
-            {techGroups.map((group, groupIndex) => (
-              // One group column.
-              <div key={groupIndex}>
-                {/* Group title in white. */}
-                <h3 className="font-bold text-white">{group.title}</h3>
-                {/* Thin blue line under title: h-0.5 height, w-10 width. */}
-                <div className="mt-3 h-0.5 w-10 bg-accent"></div>
-                {/* Skill tiles: 2 per row. mt-5 margin top, gap-2 spacing. */}
-                <div className="mt-5 grid grid-cols-2 gap-2">
-                  {/* Loop over skill names inside this group. */}
-                  {group.skills.map((skill, skillIndex) => (
-                    // One tile: light border, centered small white text.
-                    // hover:border-accent = border turns blue on mouse hover.
-                    // transition = animate the color change smoothly.
-                    <div
-                      key={skillIndex}
-                      className="gs-tech rounded-xl border border-white/15 px-2 py-3 text-center text-xs font-semibold uppercase tracking-wide text-white transition hover:border-accent hover:text-blue-300"
-                    >
-                      {/* The skill name text. */}
-                      {skill}
-                    </div>
-                  ))}
-                </div>
+        {/* Supporting paragraphs, two columns on desktop. */}
+        <div className="gs-fade mt-14 grid gap-10 text-[17px] leading-8 text-neutral-400 md:grid-cols-2">
+          <p>
+            As the sole full-stack developer at Mehdi Technologies, I owned features
+            end to end. A <strong className="text-neutral-100">Software Engineer</strong> building
+            web applications — frontend interfaces, backend APIs, databases, and
+            authentication. Mostly I build with{" "}
+            <strong className="text-neutral-100">React, Next.js, Node.js, Express, Python, and FastAPI</strong> —
+            and I&rsquo;m not attached to any particular stack.
+          </p>
+          <p>
+            The most important part of software development is understanding the problem
+            and choosing the right tools to build{" "}
+            <strong className="text-neutral-100">scalable, reliable solutions</strong>. That
+            includes an AI document chatbot — 10,000+ FAISS vectors, about 65% less
+            manual search, answers in under a second, in production.
+          </p>
+        </div>
+        {/* Strengths: hairline rows, number + title + text. */}
+        <div className="gs-fade mt-16">
+          <p className={microLabel + " text-neutral-500"}>What I bring to a team</p>
+          <div className="mt-6">
+            {strengths.map((item, index) => (
+              <div key={index} className={"grid gap-2 border-t py-6 md:grid-cols-12 md:gap-6 " + hairline}>
+                <span className="text-sm text-[#E30613] md:col-span-1">({index + 1})</span>
+                <h3 className="text-xl font-semibold text-neutral-100 md:col-span-4">{item.title}</h3>
+                <p className="leading-7 text-neutral-400 md:col-span-7">{item.text}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ---------- EXPERIENCE ---------- */}
-      {/* id="experience" is the target of the Experience nav link. bg-soft background. */}
-      <section id="experience" className="bg-soft">
-        {/* Centered container. */}
-        <div className="mx-auto max-w-5xl px-6 py-24">
-          {/* Small section label. */}
-          <p className="text-sm font-semibold uppercase tracking-widest text-accent">03 — Experience</p>
-          {/* Section heading. */}
-          <h2 className="gs-heading mt-3 font-serif text-4xl text-navy md:text-5xl">Work experience.</h2>
-          {/* Jobs list. mt-12 margin top, space-y-12 big gaps between jobs. */}
-          <div className="mt-12 space-y-12">
-            {/* Loop over jobs. */}
-            {jobs.map((job, jobIndex) => (
-              // One job: date column + content column on medium screens and up.
-              // md:grid-cols-4 = 4 columns; date takes 1, content takes 3.
-              <article key={jobIndex} className="gs-job grid gap-4 border-b border-slate-200 pb-12 md:grid-cols-4">
-                {/* Date text, small and grey, semibold. */}
-                <p className="text-sm font-semibold text-slate-400">{job.when}</p>
-                {/* Job content takes the other 3 columns. */}
-                <div className="md:col-span-3">
-                  {/* Job title. */}
-                  <h3 className="text-2xl font-bold text-navy">{job.role}</h3>
-                  {/* Company line in blue. */}
-                  <p className="mt-1 font-medium text-accent">{job.where}</p>
-                  {/* Bullet list. list-disc = bullet dots. pl-5 = left padding for dots. */}
-                  <ul className="mt-4 list-disc space-y-2 pl-5 leading-8 text-slate-600">
-                    {/* Loop over bullet points of this job. */}
-                    {job.points.map((point, pointIndex) => (
-                      // One bullet line.
-                      <li key={pointIndex}>{point}</li>
-                    ))}
-                  </ul>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Curve wrapper: red SVG threads behind Projects + Skills. */}
+      <div className="curve-wrap relative">
+        {/* Decorative red curve. Parallax via transform only. */}
+        <svg
+          className="red-curve pointer-events-none absolute left-0 top-0 z-0 h-full w-full opacity-70"
+          viewBox="0 0 1440 2200"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M -80 220 C 420 60, 980 420, 760 760 C 540 1100, 120 980, 300 1400 C 460 1760, 1080 1680, 1520 1980"
+            fill="none"
+            stroke="#E30613"
+            strokeWidth="1.5"
+          />
+        </svg>
 
-      {/* ---------- PROJECTS ---------- */}
-      {/* id="projects" is the target of the Projects nav link and hero button. */}
-      <section id="projects" className="mx-auto max-w-5xl px-6 py-24">
-        {/* Small section label. */}
-        <p className="text-sm font-semibold uppercase tracking-widest text-accent">04 — Projects</p>
-        {/* Section heading with italic blue word. */}
-        <h2 className="gs-heading mt-3 font-serif text-4xl text-navy md:text-5xl">
-          My <em className="text-accent">Projects</em>
-        </h2>
-        {/* Lead sentence. */}
-        <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-500">
-          Real systems, real constraints — production AI, secure multi-portal platforms,
-          and complete full-stack builds. Use the arrows or dots to browse.
-        </p>
+        {/* ---------- PROJECTS ---------- */}
+        <section id="projects" className="relative z-10 px-5 py-20 md:px-10 md:py-32">
+          <SectionHeading index="02" label="Selected work" titleSans="My" titleSerif="projects" />
+          <p className="gs-fade mt-8 max-w-2xl text-lg leading-8 text-neutral-400">
+            Real systems, real constraints — production AI, secure multi-portal
+            platforms, and complete full-stack builds. Scroll the list; the
+            preview follows.
+          </p>
 
-        {/* Carousel row: Previous button, project card, Next button. */}
-        {/* items-stretch = buttons same height as card. gap-3 spacing. */}
-        <div className="mt-10 flex items-stretch gap-3">
-          {/* Previous button. onClick runs prevProject when clicked. */}
-          {/* aria-label helps screen readers describe the button. */}
-          <button
-            onClick={prevProject}
-            aria-label="Previous project"
-            className="w-11 shrink-0 rounded-full border border-slate-300 text-2xl text-navy transition hover:border-accent hover:text-accent"
-          >
-            ‹
-          </button>
-
-          {/* Project card. flex-1 = takes all remaining width. */}
-          {/* overflow-hidden = header color stays inside rounded corners. */}
-          {/* shadow-sm = soft shadow. transition + hover:shadow-md = shadow grows on hover. */}
-          <article id="project-card" className="flex-1 overflow-hidden rounded-3xl border border-slate-200 shadow-sm transition hover:shadow-md">
-            {/* Card header: gradient color area. bg-gradient-to-r = left-to-right gradient. */}
-            {/* project.color adds the two gradient colors, e.g. from-blue-700 to-navy. */}
-            <div className={"bg-gradient-to-r p-8 " + project.color}>
-              {/* Small kind label in light blue-white. */}
-              <p className="text-sm font-semibold uppercase tracking-widest text-blue-200">{project.kind}</p>
-              {/* Project title in big white serif. */}
-              <h3 className="mt-2 font-serif text-3xl text-white md:text-4xl">{project.title}</h3>
-              {/* Counter like "1 / 5". current + 1 because counting starts at 0 in code. */}
-              <p className="mt-3 text-sm text-blue-200">{current + 1} / {projects.length}</p>
+          {/* Two columns: list left, sticky preview right. */}
+          {/* On phone the preview comes first (order-first) and sticks. */}
+          <div className="mt-14 grid gap-10 lg:grid-cols-2 lg:gap-16">
+            {/* LEFT: project title list. */}
+            <div className="order-2 lg:order-1">
+              {projects.map((item, index) => (
+                // One row. Clicking also sets the active preview (mobile tap).
+                <button
+                  key={index}
+                  onClick={() => setActiveProject(index)}
+                  className={"project-row block w-full border-t py-8 text-left lg:flex lg:min-h-[42vh] lg:flex-col lg:justify-center " + hairline}
+                >
+                  {/* Small labels: index + kind. */}
+                  <span className={microLabel + " text-neutral-500"}>
+                    <span className="text-[#E30613]">({index + 1})</span>&nbsp;&nbsp;{item.kind}
+                  </span>
+                  {/* Title: white when active, dark grey when not. */}
+                  <span
+                    className={
+                      "mt-3 block text-4xl font-medium leading-tight tracking-[-0.02em] transition-colors duration-500 md:text-5xl " +
+                      (index === activeProject ? "text-neutral-100" : "text-neutral-700")
+                    }
+                  >
+                    {item.title}
+                  </span>
+                  {/* Tech line under title. */}
+                  <span className="mt-3 block text-sm text-neutral-500">{item.tech}</span>
+                </button>
+              ))}
+              {/* GitHub link after the list. */}
+              <p className="mt-10 text-neutral-500">
+                More code and experiments live on GitHub.{" "}
+                <a href={profile.github} target="_blank" rel="noopener" className="font-semibold text-neutral-100 underline decoration-[#E30613] underline-offset-4">
+                  github.com/fahadhussainf786 →
+                </a>
+              </p>
             </div>
-            {/* Card body with white background. */}
-            <div className="p-8">
-              {/* Short description. */}
-              <p className="text-[17px] leading-8 text-slate-600">{project.desc}</p>
-              {/* Tech line, small grey. */}
-              <p className="mt-4 text-sm font-medium text-slate-400">{project.tech}</p>
 
-              {/* Details text: only shown when showDetails is true. */}
-              {/* This is a condition: showDetails && (...) means "if true, show this". */}
-              {showDetails && (
-                // Long description in a light box.
-                <p className="mt-5 rounded-2xl bg-soft p-5 leading-8 text-slate-600">
-                  {project.details}
-                </p>
-              )}
-
-              {/* Buttons row. flex-wrap allows wrapping on small phones. */}
-              <div className="mt-7 flex flex-wrap gap-3">
-                {/* Project link: opens GitHub in a new tab. Text comes from linkLabel. */}
+            {/* RIGHT: sticky preview panel. */}
+            <div className="order-1 lg:order-2">
+              <div className="sticky top-24">
+                {/* Preview link: whole panel opens the GitHub link. */}
                 <a
+                  ref={previewRef}
                   href={project.url}
                   target="_blank"
                   rel="noopener"
-                  className="rounded-full bg-navy px-5 py-2.5 font-semibold text-white transition hover:bg-accent"
+                  onMouseMove={handlePreviewMouse}
+                  className="group relative block overflow-hidden rounded-[28px] border border-white/10"
                 >
-                  {project.linkLabel}
+                  {/* Inner panel re-mounts per project (key) = crossfade. */}
+                  <div
+                    key={activeProject}
+                    className={"preview-swap flex aspect-[4/3] flex-col justify-between bg-gradient-to-br p-7 md:p-9 " + project.panel}
+                  >
+                    {/* Top labels: date left, PREVIEW right. */}
+                    <div className={"flex items-center justify-between text-neutral-400 " + microLabel}>
+                      <span>{project.date}</span>
+                      <span>Preview</span>
+                    </div>
+                    {/* Middle: big serif title + description (illustrated panel, */}
+                    {/* no fake screenshot). */}
+                    <div>
+                      <p className="font-serif text-4xl italic leading-tight text-neutral-100 md:text-5xl">
+                        {project.title}
+                      </p>
+                      <p className="mt-4 max-w-md leading-7 text-neutral-400">{project.desc}</p>
+                      <p className="mt-3 max-w-md text-sm leading-6 text-neutral-500">{project.details}</p>
+                    </div>
+                    {/* Bottom: tech + honest link label. */}
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <p className="max-w-[70%] text-sm text-neutral-500">{project.tech}</p>
+                      <p className="font-semibold text-neutral-100">{project.linkLabel}</p>
+                    </div>
+                  </div>
+                  {/* Cursor pill: follows mouse on hover (desktop). */}
+                  <span
+                    ref={cursorRef}
+                    className={"pointer-events-none absolute left-0 top-0 z-10 hidden rounded-full bg-[#E30613] px-4 py-2 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 lg:block " + microLabel}
+                    aria-hidden="true"
+                  >
+                    View Project
+                  </span>
                 </a>
-                {/* See Details button: toggles showDetails true/false. */}
-                {/* !showDetails means "the opposite of current value". */}
-                <button
-                  onClick={() => setShowDetails(!showDetails)}
-                  className="rounded-full border border-slate-300 px-5 py-2.5 font-semibold text-navy transition hover:border-accent hover:text-accent"
-                >
-                  {/* Button text changes depending on state. */}
-                  {/* condition ? textIfTrue : textIfFalse */}
-                  {showDetails ? "Hide Details" : "See Details"}
-                </button>
+                {/* Counter under preview. */}
+                <p className={"mt-4 text-neutral-500 " + microLabel}>
+                  ({activeProject + 1} / {projects.length})&nbsp;&nbsp;{project.kind}
+                </p>
               </div>
             </div>
-          </article>
+          </div>
+        </section>
 
-          {/* Next button. onClick runs nextProject when clicked. */}
-          <button
-            onClick={nextProject}
-            aria-label="Next project"
-            className="w-11 shrink-0 rounded-full border border-slate-300 text-2xl text-navy transition hover:border-accent hover:text-accent"
-          >
-            ›
-          </button>
-        </div>
+        {/* ---------- SKILLS ---------- */}
+        <section id="skills" className="relative z-10 px-5 py-20 md:px-10 md:py-32">
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+            {/* LEFT: sticky huge statement. */}
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <p className={microLabel + " text-neutral-500"}>
+                <span className="text-[#E30613]">(03)</span>&nbsp;&nbsp;Skills
+              </p>
+              <h2 className="gs-heading mt-5 text-6xl font-extrabold uppercase leading-[0.95] tracking-[-0.02em] text-neutral-100 md:text-7xl">
+                Tools I<br />
+                <span className="font-serif italic font-normal normal-case tracking-normal">ship</span> with
+              </h2>
+              <p className="mt-8 max-w-md text-lg leading-8 text-neutral-400">
+                The tools I reach for to design, build, and ship complete
+                products — frontend interfaces, backend APIs, databases,
+                and production AI.
+              </p>
+            </div>
 
-        {/* Dots row under carousel, centered. */}
-        <div className="mt-6 flex justify-center gap-2">
-          {/* Loop over projects to create one dot per project. */}
-          {/* We only need the index, so the item is named _item (unused). */}
-          {projects.map((_item, index) => (
-            // One dot button. Clicking jumps to that project.
-            // Active dot is wider (w-8) and blue; others are small grey circles.
-            <button
-              key={index}
-              onClick={() => goToProject(index)}
-              aria-label={"Go to project " + (index + 1)}
-              className={
-                "h-2.5 rounded-full transition-all " +
-                (index === current ? "w-8 bg-accent" : "w-2.5 bg-slate-300 hover:bg-slate-400")
-              }
-            ></button>
+            {/* RIGHT: accordion. Only one category open at a time. */}
+            <div className="gs-fade">
+              {techGroups.map((group, index) => {
+                // Is this category the open one?
+                const isOpen = openSkill === index;
+                return (
+                  <div key={index} className={"border-t " + hairline}>
+                    {/* Accordion header button. */}
+                    <button
+                      onClick={() => setOpenSkill(isOpen ? -1 : index)}
+                      aria-expanded={isOpen}
+                      className="flex w-full items-center justify-between py-6 text-left"
+                    >
+                      <span className="text-2xl font-medium text-neutral-100 md:text-3xl">
+                        <span className="mr-4 text-sm text-[#E30613]">({index + 1})</span>
+                        {group.title}
+                      </span>
+                      {/* Plus sign rotates to an x when open (transform only). */}
+                      <span
+                        className="text-3xl font-light text-neutral-400 transition-transform duration-300"
+                        style={{ transform: isOpen ? "rotate(45deg)" : "rotate(0deg)" }}
+                        aria-hidden="true"
+                      >
+                        +
+                      </span>
+                    </button>
+                    {/* Collapsible body: grid-rows 0fr -> 1fr transition. */}
+                    <div
+                      className="grid transition-[grid-template-rows] duration-500 ease-out"
+                      style={{ gridTemplateRows: isOpen ? "1fr" : "0fr" }}
+                    >
+                      {/* Inner wrapper must hide overflow for the trick to work. */}
+                      <div className="overflow-hidden">
+                        {/* Skill names as clean text rows (no pill cloud). */}
+                        <ul className="pb-8">
+                          {group.skills.map((skill, i) => (
+                            <li key={i} className="flex items-baseline gap-4 py-2 text-lg text-neutral-300">
+                              <span className="text-xs text-neutral-600">{String(i + 1).padStart(2, "0")}</span>
+                              {skill}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* ---------- EXPERIENCE ---------- */}
+      <section id="experience" className="px-5 py-20 md:px-10 md:py-32">
+        <SectionHeading index="04" label="Experience" titleSans="Work" titleSerif="experience" />
+        <div className="mt-14">
+          {jobs.map((job, index) => (
+            // Row inverts to white on hover (CSS sweep in globals.css).
+            <article key={index} className={"exp-row gs-job group relative border-t px-4 py-10 md:px-6 " + hairline}>
+              {/* Content sits above the white sweep layer. */}
+              <div className="relative z-10 grid gap-4 transition-colors duration-300 group-hover:text-black md:grid-cols-12 md:gap-6">
+                {/* Date column. */}
+                <p className="text-sm font-semibold text-neutral-500 transition-colors duration-300 group-hover:text-neutral-600 md:col-span-3">
+                  {job.when}
+                </p>
+                {/* Role + company + bullets. */}
+                <div className="md:col-span-9">
+                  <h3 className="text-3xl font-medium tracking-[-0.01em] text-neutral-100 transition-colors duration-300 group-hover:text-black">
+                    {job.role}
+                  </h3>
+                  <p className="mt-1 font-medium text-neutral-400 transition-colors duration-300 group-hover:text-neutral-700">
+                    {job.where}
+                  </p>
+                  <ul className="mt-5 max-w-3xl list-disc space-y-2 pl-5 leading-7 text-neutral-400 transition-colors duration-300 group-hover:text-neutral-800">
+                    {job.points.map((point, i) => (
+                      <li key={i}>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </article>
           ))}
         </div>
-
-        {/* Link to full GitHub profile, centered. */}
-        <p className="mt-10 text-center text-slate-500">
-          More code and experiments live on GitHub.{" "}
-          {/* {" "} adds a space between text and link. */}
-          <a href={profile.github} target="_blank" rel="noopener" className="font-semibold text-accent hover:underline">
-            github.com/fahadhussainf786 →
-          </a>
-        </p>
       </section>
 
       {/* ---------- EDUCATION ---------- */}
-      {/* id="education" is the target of the Education nav link. */}
-      <section id="education" className="bg-soft">
-        {/* Centered container. */}
-        <div className="mx-auto max-w-5xl px-6 py-24">
-          {/* Small section label. */}
-          <p className="text-sm font-semibold uppercase tracking-widest text-accent">05 — Education</p>
-          {/* Section heading. */}
-          <h2 className="gs-heading mt-3 font-serif text-4xl text-navy md:text-5xl">Education &amp; next step.</h2>
-          {/* Two columns on large screens. */}
-          <div className="mt-10 grid gap-12 lg:grid-cols-2">
-            {/* Left: degree card. */}
-            <div className="gs-edu rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm">
-              {/* Small label. */}
-              <p className="text-sm font-semibold uppercase tracking-widest text-slate-400">Education</p>
-              {/* Degree name. */}
-              <h3 className="mt-3 text-2xl font-bold text-navy">BS Software Engineering</h3>
-              {/* University name. */}
-              <p className="mt-1 font-medium text-accent">NUML Islamabad</p>
-              {/* Years. */}
-              <p className="mt-1 text-sm text-slate-400">2018 — 2022</p>
-              {/* Short description. */}
-              <p className="mt-5 leading-8 text-slate-600">
-                A software engineering foundation — data structures, databases, and system design —
-                that shows up in how I structure production code today.
-              </p>
-            </div>
-            {/* Right: currently looking for. gs-edu animates it with the degree card. */}
-            <div className="gs-edu">
-              {/* Small label. */}
-              <p className="text-sm font-semibold uppercase tracking-widest text-slate-400">Currently looking for</p>
-              {/* Big line. */}
-              <h3 className="mt-3 font-serif text-3xl text-navy">Software Engineer roles</h3>
-              {/* Title line. */}
-              <p className="mt-2 font-semibold text-slate-500">{profile.title}</p>
-              {/* Description paragraph. */}
-              <p className="mt-5 text-[17px] leading-8 text-slate-600">
-                Open to Software Engineer roles — frontend, backend, or full-stack — on a team
-                where I can own features end to end: React interfaces, Node.js and Python/FastAPI
-                backends, REST APIs, PostgreSQL/MongoDB databases, and JWT/RBAC authentication —
-                and keep growing as a <strong>Software Engineer</strong> who ships reliable products.
-              </p>
-            </div>
+      <section id="education" className="px-5 py-20 md:px-10 md:py-32">
+        <SectionHeading index="05" label="Education" titleSans="Education" titleSerif="& next step" />
+        <div className="gs-fade mt-14 grid gap-12 md:grid-cols-2">
+          {/* Degree block. */}
+          <div className={"border-t pt-8 " + hairline}>
+            <p className={microLabel + " text-neutral-500"}>Degree</p>
+            <h3 className="mt-4 text-3xl font-medium text-neutral-100">BS Software Engineering</h3>
+            <p className="mt-2 font-medium text-neutral-300">NUML Islamabad</p>
+            <p className="mt-1 text-sm text-neutral-500">2018 — 2022</p>
+            <p className="mt-5 max-w-md leading-7 text-neutral-400">
+              A software engineering foundation — data structures, databases,
+              and system design — that shows up in how I structure production
+              code today.
+            </p>
+          </div>
+          {/* Currently looking for. */}
+          <div className={"border-t pt-8 " + hairline}>
+            <p className={microLabel + " text-neutral-500"}>Currently looking for</p>
+            <h3 className="mt-4 font-serif text-3xl italic text-neutral-100">Software Engineer roles</h3>
+            <p className="mt-2 font-semibold text-neutral-400">{profile.title}</p>
+            <p className="mt-5 max-w-md leading-7 text-neutral-400">
+              Open to Software Engineer roles — frontend, backend, or full-stack —
+              on a team where I can own features end to end: React interfaces,
+              Node.js and Python/FastAPI backends, REST APIs, PostgreSQL/MongoDB
+              databases, and JWT/RBAC authentication.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* ---------- CONTACT ---------- */}
-      {/* id="contact" is the target of Contact links. */}
-      <section id="contact" className="mx-auto max-w-5xl px-6 py-24">
-        {/* Big navy contact box. text-center centers everything inside. */}
-        <div className="gs-contact rounded-3xl bg-navy px-6 py-16 text-center md:py-20">
-          {/* Small label. */}
-          <p className="text-sm font-semibold uppercase tracking-widest text-blue-300">06 — Contact</p>
-          {/* Heading with italic blue word. */}
-          <h2 className="mt-4 font-serif text-4xl text-white md:text-5xl">
-            Let&rsquo;s build something <em className="text-blue-300">reliable.</em>
-          </h2>
-          {/* Paragraph. mx-auto centers the block, max-w-2xl limits width. */}
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-blue-100">
-            Open to Software Engineer roles — frontend, backend, or full-stack.
-            My inbox is open — I&rsquo;ll get back to you with honest timelines and a clear plan.
+      {/* ---------- CONTACT (light sheet over black) ---------- */}
+      <section id="contact" className="px-3 pt-10 md:px-5">
+        {/* Off-white sheet, big rounded bottom corners. */}
+        <div className="gs-fade rounded-b-[48px] rounded-t-[28px] bg-[#f2f0eb] px-6 py-20 text-black md:px-14 md:py-28">
+          <p className={microLabel + " text-neutral-500"}>
+            <span className="text-[#E30613]">(06)</span>&nbsp;&nbsp;Contact
           </p>
-          {/* Buttons row, centered, wraps on phones. */}
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            {/* Email button: white background, navy text. */}
-            {/* ?subject= pre-fills the email subject line. */}
+          {/* Huge heading, sans + italic serif. */}
+          <h2 className="mt-6 text-[15vw] font-medium leading-[0.92] tracking-[-0.03em] sm:text-8xl lg:text-9xl">
+            Let&rsquo;s <span className="font-serif italic font-normal tracking-normal">talk</span>
+          </h2>
+          <p className="mt-8 max-w-2xl text-lg leading-8 text-neutral-600">
+            Open to Software Engineer roles — frontend, backend, or full-stack.
+            My inbox is open — I&rsquo;ll get back to you with honest timelines
+            and a clear plan.
+          </p>
+          {/* Email big link + copy button. */}
+          <div className="mt-12 flex flex-wrap items-center gap-5">
             <a
               href={"mailto:" + profile.email + "?subject=Software%20Engineer%20opportunity"}
-              className="rounded-full bg-white px-6 py-3 font-semibold text-navy transition hover:bg-blue-100"
+              className="break-all text-2xl font-semibold underline decoration-[#E30613] decoration-2 underline-offset-8 md:text-4xl"
             >
-              Email me →
+              {profile.email}
             </a>
-            {/* LinkedIn outline button. */}
-            <a
-              href={profile.linkedin}
-              target="_blank"
-              rel="noopener"
-              className="rounded-full border border-white/40 px-6 py-3 font-semibold text-white transition hover:border-white"
-            >
-              Connect on LinkedIn
-            </a>
-            {/* GitHub outline button. */}
-            <a
-              href={profile.github}
-              target="_blank"
-              rel="noopener"
-              className="rounded-full border border-white/40 px-6 py-3 font-semibold text-white transition hover:border-white"
-            >
-              View GitHub
-            </a>
-          </div>
-          {/* Email text + copy button row. */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-blue-100">
-            {/* The email address as plain text. */}
-            <span>{profile.email}</span>
-            {/* Copy button runs copyEmail function on click. */}
             <button
               onClick={copyEmail}
-              className="rounded-full border border-white/40 px-4 py-1.5 text-sm font-semibold text-white transition hover:border-white"
+              className="rounded-full border border-black/25 px-5 py-2.5 text-sm font-semibold transition hover:bg-black hover:text-white"
             >
-              {/* Text changes to "Copied ✓" for 2 seconds after click. */}
               {copied ? "Copied ✓" : "Copy email"}
             </button>
+          </div>
+          {/* Social roll links. */}
+          <div className={"mt-14 flex flex-wrap gap-10 border-t border-black/10 pt-8 text-black " + microLabel}>
+            <RollLink href={profile.github} text="GitHub" external />
+            <RollLink href={profile.linkedin} text="LinkedIn" external />
+            <RollLink href={"mailto:" + profile.email} text="Email" />
+            <RollLink href="#top" text="Back to top ↑" />
           </div>
         </div>
       </section>
 
       {/* ---------- FOOTER ---------- */}
-      {/* Top border line separates footer from contact section. */}
-      <footer className="border-t border-slate-200">
-        {/* Footer row: wraps on phones, spread apart on bigger screens. */}
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-slate-500">
-          {/* Copyright. new Date().getFullYear() gives current year automatically. */}
+      {/* Black footer, huge name cropped at the bottom edge. */}
+      <footer className="overflow-hidden px-5 pt-16 md:px-10">
+        <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-neutral-500">
           <span>© {new Date().getFullYear()} {profile.name}</span>
-          {/* Title in small capital letters. tracking-widest = wide spacing. */}
-          <span className="font-semibold uppercase tracking-widest">Software Engineer | Full-Stack Developer</span>
-          {/* Back to top link. */}
-          <a href="#top" className="font-semibold text-accent hover:underline">Back to top ↑</a>
+          <span className={"font-semibold uppercase tracking-widest"}>{profile.title}</span>
+          <span>{profile.email}</span>
         </div>
+        {/* Huge cropped name: translate down so bottom is cut off. */}
+        <p
+          className="footer-name mt-10 translate-y-[18%] whitespace-nowrap text-center text-[13.5vw] font-medium leading-none tracking-[-0.03em] text-neutral-100"
+          aria-hidden="true"
+        >
+          Fahad <span className="font-serif italic font-normal tracking-normal">Hussain</span>
+          <span className="text-neutral-500">.</span>
+        </p>
       </footer>
     </div>
   );

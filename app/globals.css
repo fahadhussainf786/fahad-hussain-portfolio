@@ -1,68 +1,97 @@
-/* This file holds global CSS: styles that apply to the whole website. */
-/* Most styling is done with Tailwind classes inside page.js. */
-/* Only a few things that Tailwind classes cannot do easily live here. */
+/* Global CSS. Most styling is Tailwind classes in page.js. */
+/* Only effects Tailwind cannot do easily live here. */
 
-/* Load Tailwind's base styles: resets browser default spacing, etc. */
 @tailwind base;
-/* Load Tailwind's component styles. We use almost none, but it is standard. */
 @tailwind components;
-/* Load Tailwind's utility classes: bg-navy, text-xl, flex, p-4, and so on. */
 @tailwind utilities;
 
-/* Page base: clean white background and comfortable reading text. */
+/* Page base: near-black background, off-white text. */
 body {
-  /* White background keeps the page light and easy on the eyes. */
-  background: #ffffff;
-  /* Soft dark-grey body text (not pure black) is easier to read. */
-  color: #334155;
-  /* Clip any sideways overflow so phones never scroll left-right. */
+  background: #050505;
+  color: #e5e5e5;
+  /* Clip sideways overflow (huge name crops instead of scrolling). */
   overflow-x: clip;
-  /* Slightly taller line spacing makes paragraphs calmer to read. */
   line-height: 1.7;
-  /* Smooth, clean text rendering on all screens. */
   -webkit-font-smoothing: antialiased;
 }
 
-/* Make anchor links (like #projects) scroll smoothly instead of jumping. */
+/* Anchor links scroll smoothly (native, no library = no lag). */
 html {
-  /* "smooth" animates the scroll. This replaces the old Lenis library. */
   scroll-behavior: smooth;
 }
 
-/* Simple fade-up animation used when a section first appears. */
-@keyframes fadeUp {
-  /* Animation start: invisible and slightly lower. */
+/* ---------- PRELOADER ---------- */
+/* Black layer holds briefly, then wipes up with clip-path. */
+/* Pure CSS: works even if JavaScript fails, never blocks content. */
+@keyframes preloaderWipe {
+  /* Hold fully covering for the first part. */
+  0%, 45% {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+  }
+  /* Wipe up: bottom edge rises to the top. */
+  100% {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
+}
+.preloader {
+  /* Total 1.15s. forwards = stay hidden after finishing. */
+  animation: preloaderWipe 1.15s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  /* Clicks always pass through it. */
+  pointer-events: none;
+}
+
+/* ---------- PROJECT PREVIEW CROSSFADE ---------- */
+/* New panel fades/scales in when the active project changes. */
+/* Transform + opacity only = GPU-friendly, no lag. */
+@keyframes previewSwap {
   from {
-    /* opacity 0 means fully transparent. */
     opacity: 0;
-    /* Move the element 16px down at the start. */
-    transform: translateY(16px);
+    transform: scale(1.04);
   }
-  /* Animation end: fully visible in its normal place. */
   to {
-    /* opacity 1 means fully visible. */
     opacity: 1;
-    /* translateY(0) means back to the normal position. */
-    transform: translateY(0);
+    transform: scale(1);
   }
 }
-
-/* Any element with class "fade-up" plays the animation above once. */
-.fade-up {
-  /* Run fadeUp for 0.6 seconds, ease-out = fast start, gentle end. */
-  animation: fadeUp 0.6s ease-out both;
+.preview-swap {
+  animation: previewSwap 0.5s ease-out both;
 }
 
-/* Respect users who turned off animations in their device settings. */
+/* ---------- EXPERIENCE HOVER INVERT ---------- */
+/* White layer sweeps up behind the row on hover. */
+.exp-row::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #f2f0eb;
+  /* Start squashed to zero height, anchored at the bottom. */
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.45s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.exp-row:hover::before {
+  /* Grow to full height on hover. */
+  transform: scaleY(1);
+}
+
+/* ---------- REDUCED MOTION ---------- */
+/* Respect users who turned off animations in device settings. */
 @media (prefers-reduced-motion: reduce) {
-  /* Turn off smooth scrolling for those users. */
   html {
-    /* "auto" means instant jump, no animation. */
     scroll-behavior: auto;
   }
-  /* Turn off the fade-up animation for those users. */
-  .fade-up {
-    /* "none" means no animation at all. Content is simply visible. */
+  /* No preloader at all. */
+  .preloader {
+    display: none;
+  }
+  /* No preview crossfade. */
+  .preview-swap {
     animation: none;
+  }
+  /* No hover sweep transition (color still changes instantly). */
+  .exp-row::before {
+    transition: none;
   }
 }

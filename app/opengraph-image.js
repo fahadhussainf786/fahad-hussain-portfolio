@@ -20,7 +20,7 @@ export default function OpenGraphImage() {
   // "return" gives back the finished image.
   return new ImageResponse(
     (
-      // Outer box: full image size, white background, padding inside.
+      // Outer box: full image size, near-black background, padding inside.
       // display flex + column = stack the text lines top to bottom.
       // justifyContent center = keep the text in the vertical middle.
       <div
@@ -30,25 +30,25 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          backgroundColor: "#ffffff",
+          backgroundColor: "#050505",
           padding: "80px",
           fontFamily: "sans-serif",
         }}
       >
-        {/* Small blue line above the name. */}
-        <div style={{ fontSize: 28, color: "#2563eb", marginBottom: 24 }}>
+        {/* Small red line above the name. */}
+        <div style={{ fontSize: 28, color: "#E30613", marginBottom: 24 }}>
           React · Next.js · Node.js · Python · FastAPI
         </div>
-        {/* Big name, deep navy like the website headings. */}
-        <div style={{ fontSize: 84, fontWeight: 700, color: "#0f2040" }}>
+        {/* Big name, off-white like the website headings. */}
+        <div style={{ fontSize: 84, fontWeight: 700, color: "#f5f5f5" }}>
           Fahad Hussain
         </div>
         {/* Job title under the name. */}
-        <div style={{ fontSize: 44, color: "#0f2040", marginTop: 16 }}>
+        <div style={{ fontSize: 44, color: "#f5f5f5", marginTop: 16 }}>
           Software Engineer | Full-Stack Developer
         </div>
         {/* One proof line: same three numbers as the metric cards. */}
-        <div style={{ fontSize: 30, color: "#475569", marginTop: 32 }}>
+        <div style={{ fontSize: 30, color: "#a3a3a3", marginTop: 32 }}>
           1.5+ years · 7+ projects · 20+ REST endpoints
         </div>
       </div>
