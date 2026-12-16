@@ -236,13 +236,13 @@ function Chars({ text, className = "" }) {
 // titleSans = sans part, titleSerif = italic serif part.
 function SectionHeading({ index, label, titleSans, titleSerif }) {
   return (
-    <div className="gs-heading">
+    <div>
       {/* Micro label row: red (index) + grey label. */}
-      <p className={microLabel + " text-neutral-500"}>
+      <p data-reveal className={microLabel + " text-neutral-500"}>
         <span className="text-[#E30613]">({index})</span>&nbsp;&nbsp;{label}
       </p>
       {/* Huge title: sans word + italic serif word, tight tracking. */}
-      <h2 className="mt-5 text-[13vw] font-medium leading-[0.95] tracking-[-0.03em] text-neutral-100 sm:text-7xl lg:text-8xl">
+      <h2 data-reveal className="mt-5 text-[13vw] font-medium leading-[0.95] tracking-[-0.03em] text-neutral-100 sm:text-7xl lg:text-8xl">
         {titleSans} <span className="font-serif italic font-normal tracking-normal">{titleSerif}</span>
       </h2>
     </div>
@@ -304,8 +304,8 @@ export default function Home() {
       // Preloader letters masked-rise with stagger.
       intro.from(".pre-char", { yPercent: 115, duration: 0.7, ease: "power3.out", stagger: 0.035 }, 0);
       // Small lockup words travel apart + grow (morph toward hero lockup).
-      intro.to(".pre-word-left", { x: "-32vw", scale: 2.2, duration: 0.8, ease: "power3.inOut" }, 0.75);
-      intro.to(".pre-word-right", { x: "32vw", scale: 2.2, duration: 0.8, ease: "power3.inOut" }, 0.75);
+      intro.to(".pre-word-left", { x: "-24vw", scale: 1.8, duration: 0.8, ease: "power3.inOut" }, 0.75);
+      intro.to(".pre-word-right", { x: "24vw", scale: 1.8, duration: 0.8, ease: "power3.inOut" }, 0.75);
       // Curtain wipes up (clip-path), revealing the red aurora hero.
       intro.to(".preloader", { clipPath: "inset(0 0 100% 0)", duration: 0.8, ease: "power4.inOut" }, 1.05);
       intro.set(".preloader", { display: "none" });
@@ -335,31 +335,25 @@ export default function Home() {
         // Name words split apart and grow, cropping at screen edges.
         tl.to(".hero-word-left", { xPercent: -72, scale: 1.25, opacity: 0.6, duration: 1, ease: "none" }, 0);
         tl.to(".hero-word-right", { xPercent: 72, scale: 1.25, opacity: 0.6, duration: 1, ease: "none" }, 0);
-        // Center photo panel grows from small pill to large panel.
-        // Panel starts as tiny thumbnail in the word gap, grows full-bleed.
-        tl.fromTo(".hero-media",
-          { scale: 0.055, xPercent: -50, yPercent: -50 },
-          { scale: 1, xPercent: -50, yPercent: -50, duration: 1, ease: "none" }, 0);
-        // Aurora fades as panel takes over, then panel fades into About.
-        tl.to(".hero-aurora", { opacity: 0.25, duration: 1, ease: "none" }, 0);
-        tl.to(".hero-media", { opacity: 0.35, duration: 0.18, ease: "none" }, 0.85);
-        // Photo inside settles from slight zoom to normal.
-        tl.fromTo(".hero-media img",
-          { scale: 1.25 },
-          { scale: 1, duration: 1, ease: "none" }, 0);
-        // Final italic line fades in over the panel at the end.
-        tl.to(".hero-final-line", { opacity: 1, y: 0, duration: 0.3, ease: "none" }, 0.75);
+        // NO photo in hero (user request): center gap reveals a
+        // statement panel + red curve as the name splits apart.
+        tl.fromTo(".hero-center",
+          { opacity: 0, scale: 0.82, xPercent: -50, yPercent: -50 },
+          { opacity: 1, scale: 1, xPercent: -50, yPercent: -50, duration: 0.55, ease: "none" }, 0.3);
+        // Aurora calms down as the statement takes over.
+        tl.to(".hero-aurora", { opacity: 0.35, duration: 1, ease: "none" }, 0);
+        // Final italic line fades in inside the center panel.
+        tl.to(".hero-final-line", { opacity: 1, y: 0, duration: 0.3, ease: "none" }, 0.65);
       });
 
       // ---- HERO ON PHONE: no pin (keeps touch scroll fast) ----
       mm.add("(max-width: 767px)", () => {
-        // Simple gentle rise of the media panel when it appears.
-        gsap.set(".hero-media", { scale: 0.32, xPercent: -50, yPercent: -50 });
-        gsap.to(".hero-media", {
-          scale: 0.62, xPercent: -50, yPercent: -50, ease: "none",
-          scrollTrigger: { trigger: ".hero-section", start: "top top", end: "bottom top", scrub: 0.6 },
+        // Center statement simply fades in on scroll (no photo).
+        gsap.set(".hero-center", { xPercent: -50, yPercent: -50, opacity: 0 });
+        gsap.to(".hero-center", {
+          opacity: 1, xPercent: -50, yPercent: -50, ease: "none",
+          scrollTrigger: { trigger: ".hero-section", start: "top top", end: "60% top", scrub: 0.6 },
         });
-        // Final line is just visible on phone (no scrub needed).
         gsap.set(".hero-final-line", { opacity: 1 });
       });
 
@@ -386,19 +380,57 @@ export default function Home() {
           },
         });
 
-      // ---- SECTION HEADINGS + FADE BLOCKS: gentle rise ----
-      gsap.utils.toArray(".gs-heading, .gs-fade").forEach((el) => {
-        gsap.from(el, {
-          opacity: 0, y: 36, duration: 0.9, ease: "power3.out",
-          scrollTrigger: { trigger: el, start: "top 88%" },
+      // ---- TEXT REVEAL EVERYWHERE (reversible, like About) ----
+      // Every element with data-reveal: split its text into word
+      // spans, then scrub opacity .12->1 + y 8->0 word by word.
+      // Scrub = tied to scrollbar, so scrolling UP dims words
+      // again automatically. Transform/opacity only = no lag.
+      document.querySelectorAll("[data-reveal]").forEach((el) => {
+        // Collect text nodes first (splitting changes the DOM).
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const textNodes = [];
+        while (walker.nextNode()) {
+          if (walker.currentNode.textContent.trim()) textNodes.push(walker.currentNode);
+        }
+        const words = [];
+        textNodes.forEach((node) => {
+          const fragment = document.createDocumentFragment();
+          // Keep spaces as plain text between word spans.
+          node.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              fragment.appendChild(document.createTextNode(" "));
+            } else {
+              const span = document.createElement("span");
+              span.className = "reveal-word inline-block";
+              span.textContent = part;
+              fragment.appendChild(span);
+              words.push(span);
+            }
+          });
+          node.parentNode.replaceChild(fragment, node);
         });
+        if (!words.length) return;
+        gsap.fromTo(words,
+          { opacity: 0.12, y: 8 },
+          {
+            opacity: 1, y: 0, duration: 1, ease: "none",
+            stagger: { amount: 0.7 },
+            scrollTrigger: {
+              trigger: el,
+              start: "top 94%",
+              // Finish shortly after the block enters view.
+              end: "top 58%",
+              scrub: 0.5,
+            },
+          });
       });
 
-      // ---- METRIC CARDS: slide up staggered ----
-      gsap.from(".gs-metric", {
-        opacity: 0, y: 44, duration: 0.85, ease: "power3.out", stagger: 0.14,
-        scrollTrigger: { trigger: ".gs-metric", start: "top 90%" },
-      });
+      // ---- ABOUT PORTRAIT: slight parallax, no hover effect ----
+      gsap.fromTo(".about-portrait img",
+        { yPercent: -6 },
+        { yPercent: 6, ease: "none",
+          scrollTrigger: { trigger: ".about-portrait", start: "top bottom", end: "bottom top", scrub: 0.6 } });
 
       // ---- PROJECT LIST: scrolling sets the active preview ----
       gsap.utils.toArray(".project-row").forEach((row, index) => {
@@ -412,11 +444,7 @@ export default function Home() {
         });
       });
 
-      // ---- EXPERIENCE ROWS: fade/slide stagger ----
-      gsap.from(".gs-job", {
-        opacity: 0, y: 34, duration: 0.8, ease: "power3.out", stagger: 0.12,
-        scrollTrigger: { trigger: ".gs-job", start: "top 90%" },
-      });
+      // Experience row text uses data-reveal above (reversible).
 
 
       // ---- GALLERY FLIGHT: pinned stage, panels fly past (desktop) ----
@@ -553,9 +581,9 @@ export default function Home() {
     observer.observe(canvas);
     // Blob definitions: base position, size, color, drift speed.
     const blobs = [
-      { x: 0.30, y: 0.42, r: 0.62, color: "227,6,19", speed: 0.00021, phase: 0 },
-      { x: 0.72, y: 0.30, r: 0.52, color: "180,0,32", speed: 0.00016, phase: 2.1 },
-      { x: 0.55, y: 0.78, r: 0.58, color: "255,45,45", speed: 0.00026, phase: 4.2 },
+      { x: 0.28, y: 0.40, r: 0.40, color: "227,6,19", speed: 0.00021, phase: 0 },
+      { x: 0.74, y: 0.28, r: 0.34, color: "180,0,32", speed: 0.00016, phase: 2.1 },
+      { x: 0.58, y: 0.82, r: 0.38, color: "255,45,45", speed: 0.00026, phase: 4.2 },
     ];
     // Draw one frame. time = milliseconds since page load.
     function draw(time) {
@@ -575,8 +603,8 @@ export default function Home() {
         // Stretch: stir widens blobs horizontally like smeared light.
         const radius = blob.r * Math.max(w, h) * (1 + Math.min(0.35, Math.abs(stirX) * 0.012));
         const grad = ctx2d.createRadialGradient(cx, cy, 0, cx, cy, radius);
-        grad.addColorStop(0, "rgba(" + blob.color + ",0.85)");
-        grad.addColorStop(0.55, "rgba(" + blob.color + ",0.32)");
+        grad.addColorStop(0, "rgba(" + blob.color + ",0.55)");
+        grad.addColorStop(0.55, "rgba(" + blob.color + ",0.16)");
         grad.addColorStop(1, "rgba(" + blob.color + ",0)");
         ctx2d.fillStyle = grad;
         ctx2d.beginPath();
@@ -699,7 +727,8 @@ export default function Home() {
         {/* Aurora canvas: low-res, CSS stretches it full-screen. */}
         <canvas ref={auroraRef} className="hero-aurora absolute inset-0 h-full w-full" aria-hidden="true" />
         {/* Soft dark vignette at bottom so bottom bar stays readable. */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 to-transparent" aria-hidden="true"></div>
+        <div className="pointer-events-none absolute inset-0 bg-black/45" aria-hidden="true"></div>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/80 to-transparent" aria-hidden="true"></div>
 
         {/* Top-left manifesto (fades out during pin scrub). */}
         <div className="hero-corner absolute left-5 top-24 z-20 max-w-xs text-white mix-blend-difference md:left-10">
@@ -712,22 +741,26 @@ export default function Home() {
           <p className={"mt-4 text-neutral-400 " + microLabel}>{profile.skillsLine}</p>
         </div>
 
-        {/* Photo panel: starts tiny in word gap, scales full-bleed on pin. */}
-        {/* Sized 100vw/100vh, GSAP scale does the growing (transform only). */}
-        <div className="hero-media absolute left-1/2 top-1/2 z-10 h-screen w-screen overflow-hidden rounded-[999px]">
-          <img src={profile.photo} alt="Portrait of Fahad Hussain" className="h-full w-full object-cover grayscale" />
-          <div className="absolute inset-0 bg-black/35"></div>
-          <p className="hero-final-line absolute inset-0 flex items-center justify-center px-8 text-center font-serif text-3xl italic text-white md:text-5xl">
+        {/* NO picture in hero: center statement revealed in word gap. */}
+        <div className="hero-center pointer-events-none absolute left-1/2 top-[42%] z-10 w-[88vw] max-w-2xl text-center">
+          <p className={microLabel + " text-neutral-400"}>Software Engineer | Full-Stack Developer</p>
+          <p className="hero-final-line mt-5 font-serif text-4xl italic leading-tight text-neutral-100 md:text-6xl">
             I build complete web products.
+          </p>
+          <p className="mx-auto mt-6 max-w-md leading-7 text-neutral-400">
+            Frontend interfaces, backend APIs, databases and authentication —
+            shipped to production.
           </p>
         </div>
         {/* "+" registration marks. */}
         <span className="absolute left-[6%] top-[18%] z-20 text-white mix-blend-difference" aria-hidden="true">+</span>
         <span className="absolute right-[6%] top-[18%] z-20 text-white mix-blend-difference" aria-hidden="true">+</span>
 
-        {/* HUGE NAME: ~17vw, shared baseline low (~80% height), edges at */}
-        {/* 4vw / 96vw, big center gap. Difference blend over aurora. */}
-        <h1 className="pointer-events-none absolute inset-x-[4vw] bottom-[15vh] z-20 flex items-baseline justify-between whitespace-nowrap text-[17vw] font-medium leading-[0.85] tracking-[-0.04em] text-white mix-blend-difference">
+        {/* MEDIUM NAME: ~11vw so FULL name fits with margins both */}
+        {/* sides, no crop/overlap (Fahad Hussain is a long name). */}
+        {/* Shared baseline, difference blend over toned-down aurora: */}
+        {/* mostly white, cyan only where bright red passes behind. */}
+        <h1 className="pointer-events-none absolute inset-x-[6vw] bottom-[16vh] z-20 flex items-baseline justify-between gap-[3vw] whitespace-nowrap text-[clamp(2.6rem,11vw,13rem)] font-medium leading-[0.9] tracking-[-0.035em] text-white mix-blend-difference">
           <span className="hero-word-left inline-block overflow-hidden pb-[0.08em]">
             <Chars text="Fahad" className="hero-char" />
           </span>
@@ -755,9 +788,9 @@ export default function Home() {
           {highlights.map((item, index) => (
             // Dark card: near-black grey, hairline border, big number.
             <div key={index} className="gs-metric rounded-3xl border border-white/10 bg-[#101010] p-8 md:p-10">
-              <p className="text-6xl font-extrabold tracking-tight text-neutral-100">{item.number}</p>
-              <p className="mt-4 text-sm font-bold uppercase tracking-wide text-neutral-200">{item.label}</p>
-              <p className="mt-2 text-sm leading-6 text-neutral-500">{item.sub}</p>
+              <p data-reveal className="text-6xl font-extrabold tracking-tight text-neutral-100">{item.number}</p>
+              <p data-reveal className="mt-4 text-sm font-bold uppercase tracking-wide text-neutral-200">{item.label}</p>
+              <p data-reveal className="mt-2 text-sm leading-6 text-neutral-500">{item.sub}</p>
             </div>
           ))}
         </div>
@@ -778,9 +811,11 @@ export default function Home() {
             </span>
           ))}
         </p>
-        {/* Supporting paragraphs, two columns on desktop. */}
-        <div className="gs-fade mt-14 grid gap-10 text-[17px] leading-8 text-neutral-400 md:grid-cols-2">
-          <p>
+        {/* Text left, large oval portrait right bleeding off edge, */}
+        {/* like reference About. Red/black duotone, no hover effect. */}
+        <div className="mt-14 grid items-start gap-12 text-[17px] leading-8 text-neutral-400 lg:grid-cols-12">
+          <div className="space-y-8 lg:col-span-7">
+          <p data-reveal>
             As the sole full-stack developer at Mehdi Technologies, I owned features
             end to end. A <strong className="text-neutral-100">Software Engineer</strong> building
             web applications — frontend interfaces, backend APIs, databases, and
@@ -788,23 +823,39 @@ export default function Home() {
             <strong className="text-neutral-100">React, Next.js, Node.js, Express, Python, and FastAPI</strong> —
             and I&rsquo;m not attached to any particular stack.
           </p>
-          <p>
+          <p data-reveal>
             The most important part of software development is understanding the problem
             and choosing the right tools to build{" "}
             <strong className="text-neutral-100">scalable, reliable solutions</strong>. That
             includes an AI document chatbot — 10,000+ FAISS vectors, about 65% less
             manual search, answers in under a second, in production.
           </p>
+          </div>
+          {/* Portrait column: INFO label, oval mask, badge. */}
+          <div className="relative lg:col-span-5">
+            <p data-reveal className={microLabel + " mb-5 text-neutral-500"}>Info — Fahad Hussain</p>
+            <div className="about-portrait relative -mr-6 h-[480px] overflow-hidden rounded-[999px] md:-mr-16 md:h-[580px]">
+              {/* Photo: grayscale + slight baked blur, scaled for parallax. */}
+              <img src={profile.photo} alt="Portrait of Fahad Hussain" className="h-[112%] w-full scale-110 object-cover grayscale contrast-125 blur-[1px]" />
+              {/* Red duotone wash over the photo (static blend). */}
+              <div className="absolute inset-0 bg-[#E30613] opacity-35 mix-blend-multiply" aria-hidden="true"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" aria-hidden="true"></div>
+              {/* Badge like reference version badge. */}
+              <span className="absolute bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-black">
+                Open to work →
+              </span>
+            </div>
+          </div>
         </div>
         {/* Strengths: hairline rows, number + title + text. */}
-        <div className="gs-fade mt-16">
-          <p className={microLabel + " text-neutral-500"}>What I bring to a team</p>
+        <div className="mt-16">
+          <p data-reveal className={microLabel + " text-neutral-500"}>What I bring to a team</p>
           <div className="mt-6">
             {strengths.map((item, index) => (
               <div key={index} className={"grid gap-2 border-t py-6 md:grid-cols-12 md:gap-6 " + hairline}>
                 <span className="text-sm text-[#E30613] md:col-span-1">({index + 1})</span>
-                <h3 className="text-xl font-semibold text-neutral-100 md:col-span-4">{item.title}</h3>
-                <p className="leading-7 text-neutral-400 md:col-span-7">{item.text}</p>
+                <h3 data-reveal className="text-xl font-semibold text-neutral-100 md:col-span-4">{item.title}</h3>
+                <p data-reveal className="leading-7 text-neutral-400 md:col-span-7">{item.text}</p>
               </div>
             ))}
           </div>
@@ -831,7 +882,7 @@ export default function Home() {
         {/* ---------- PROJECTS ---------- */}
         <section id="projects" className="relative z-10 px-5 py-20 md:px-10 md:py-32">
           <SectionHeading index="02" label="Selected work" titleSans="My" titleSerif="projects" />
-          <p className="gs-fade mt-8 max-w-2xl text-lg leading-8 text-neutral-400">
+          <p data-reveal className="mt-8 max-w-2xl text-lg leading-8 text-neutral-400">
             Real systems, real constraints — production AI, secure multi-portal
             platforms, and complete full-stack builds. Scroll the list; the
             preview follows.
@@ -850,11 +901,12 @@ export default function Home() {
                   className={"project-row block w-full border-t py-8 text-left lg:flex lg:min-h-[42vh] lg:flex-col lg:justify-center " + hairline}
                 >
                   {/* Small labels: index + kind. */}
-                  <span className={microLabel + " text-neutral-500"}>
+                  <span data-reveal className={microLabel + " text-neutral-500"}>
                     <span className="text-[#E30613]">({index + 1})</span>&nbsp;&nbsp;{item.kind}
                   </span>
                   {/* Title: white when active, dark grey when not. */}
                   <span
+                    data-reveal
                     className={
                       "mt-3 block text-4xl font-medium leading-tight tracking-[-0.02em] transition-colors duration-500 md:text-5xl " +
                       (index === activeProject ? "text-neutral-100" : "text-neutral-700")
@@ -863,11 +915,11 @@ export default function Home() {
                     {item.title}
                   </span>
                   {/* Tech line under title. */}
-                  <span className="mt-3 block text-sm text-neutral-500">{item.tech}</span>
+                  <span data-reveal className="mt-3 block text-sm text-neutral-500">{item.tech}</span>
                 </button>
               ))}
               {/* GitHub link after the list. */}
-              <p className="mt-10 text-neutral-500">
+              <p data-reveal className="mt-10 text-neutral-500">
                 More code and experiments live on GitHub.{" "}
                 <a href={profile.github} target="_blank" rel="noopener" className="font-semibold text-neutral-100 underline decoration-[#E30613] underline-offset-4">
                   github.com/fahadhussainf786 →
@@ -922,7 +974,7 @@ export default function Home() {
                   </span>
                 </a>
                 {/* Counter under preview. */}
-                <p className={"mt-4 text-neutral-500 " + microLabel}>
+                <p data-reveal className={"mt-4 text-neutral-500 " + microLabel}>
                   ({activeProject + 1} / {projects.length})&nbsp;&nbsp;{project.kind}
                 </p>
               </div>
@@ -941,7 +993,7 @@ export default function Home() {
               </span>
             ))}
           </p>
-          <p className={"absolute left-5 top-24 z-20 text-neutral-500 md:left-10 " + microLabel}>
+          <p data-reveal className={"absolute left-5 top-24 z-20 text-neutral-500 md:left-10 " + microLabel}>
             <span className="text-[#E30613]">(02.5)</span>&nbsp;&nbsp;Gallery
           </p>
           {/* Floating panels: absolute, varied scale/tilt, scrub flight. */}
@@ -963,14 +1015,14 @@ export default function Home() {
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
             {/* LEFT: sticky huge statement. */}
             <div className="lg:sticky lg:top-28 lg:self-start">
-              <p className={microLabel + " text-neutral-500"}>
+              <p data-reveal className={microLabel + " text-neutral-500"}>
                 <span className="text-[#E30613]">(03)</span>&nbsp;&nbsp;Skills
               </p>
-              <h2 className="gs-heading mt-5 text-6xl font-extrabold uppercase leading-[0.95] tracking-[-0.02em] text-neutral-100 md:text-7xl">
+              <h2 data-reveal className="mt-5 text-6xl font-extrabold uppercase leading-[0.95] tracking-[-0.02em] text-neutral-100 md:text-7xl">
                 Tools I<br />
                 <span className="font-serif italic font-normal normal-case tracking-normal">ship</span> with
               </h2>
-              <p className="mt-8 max-w-md text-lg leading-8 text-neutral-400">
+              <p data-reveal className="mt-8 max-w-md text-lg leading-8 text-neutral-400">
                 The tools I reach for to design, build, and ship complete
                 products — frontend interfaces, backend APIs, databases,
                 and production AI.
@@ -978,7 +1030,7 @@ export default function Home() {
             </div>
 
             {/* RIGHT: accordion. Only one category open at a time. */}
-            <div className="gs-fade">
+            <div>
               {techGroups.map((group, index) => {
                 // Is this category the open one?
                 const isOpen = openSkill === index;
@@ -986,11 +1038,11 @@ export default function Home() {
                   <div key={index} className={"border-t " + hairline}>
                     {/* Accordion header button. */}
                     <button
-                      onClick={() => setOpenSkill(isOpen ? -1 : index)}
+                      onClick={() => { setOpenSkill(isOpen ? -1 : index); setTimeout(() => ScrollTrigger.refresh(), 550); }}
                       aria-expanded={isOpen}
                       className="flex w-full items-center justify-between py-6 text-left"
                     >
-                      <span className="text-2xl font-medium text-neutral-100 md:text-3xl">
+                      <span data-reveal className="text-2xl font-medium text-neutral-100 md:text-3xl">
                         <span className="mr-4 text-sm text-[#E30613]">({index + 1})</span>
                         {group.title}
                       </span>
@@ -1013,7 +1065,7 @@ export default function Home() {
                         {/* Skill names as clean text rows (no pill cloud). */}
                         <ul className="pb-8">
                           {group.skills.map((skill, i) => (
-                            <li key={i} className="flex items-baseline gap-4 py-2 text-lg text-neutral-300">
+                            <li key={i} data-reveal className="flex items-baseline gap-4 py-2 text-lg text-neutral-300">
                               <span className="text-xs text-neutral-600">{String(i + 1).padStart(2, "0")}</span>
                               {skill}
                             </li>
@@ -1039,20 +1091,20 @@ export default function Home() {
               {/* Content sits above the white sweep layer. */}
               <div className="relative z-10 grid gap-4 transition-colors duration-300 group-hover:text-black md:grid-cols-12 md:gap-6">
                 {/* Date column. */}
-                <p className="text-sm font-semibold text-neutral-500 transition-colors duration-300 group-hover:text-neutral-600 md:col-span-3">
+                <p data-reveal className="text-sm font-semibold text-neutral-500 transition-colors duration-300 group-hover:text-neutral-600 md:col-span-3">
                   {job.when}
                 </p>
                 {/* Role + company + bullets. */}
                 <div className="md:col-span-9">
-                  <h3 className="text-3xl font-medium tracking-[-0.01em] text-neutral-100 transition-colors duration-300 group-hover:text-black">
+                  <h3 data-reveal className="text-3xl font-medium tracking-[-0.01em] text-neutral-100 transition-colors duration-300 group-hover:text-black">
                     {job.role}
                   </h3>
-                  <p className="mt-1 font-medium text-neutral-400 transition-colors duration-300 group-hover:text-neutral-700">
+                  <p data-reveal className="mt-1 font-medium text-neutral-400 transition-colors duration-300 group-hover:text-neutral-700">
                     {job.where}
                   </p>
                   <ul className="mt-5 max-w-3xl list-disc space-y-2 pl-5 leading-7 text-neutral-400 transition-colors duration-300 group-hover:text-neutral-800">
                     {job.points.map((point, i) => (
-                      <li key={i}>{point}</li>
+                      <li key={i} data-reveal>{point}</li>
                     ))}
                   </ul>
                 </div>
@@ -1082,14 +1134,14 @@ export default function Home() {
       {/* ---------- EDUCATION ---------- */}
       <section id="education" className="px-5 py-20 md:px-10 md:py-32">
         <SectionHeading index="05" label="Education" titleSans="Education" titleSerif="& next step" />
-        <div className="gs-fade mt-14 grid gap-12 md:grid-cols-2">
+        <div className="mt-14 grid gap-12 md:grid-cols-2">
           {/* Degree block. */}
           <div className={"border-t pt-8 " + hairline}>
-            <p className={microLabel + " text-neutral-500"}>Degree</p>
-            <h3 className="mt-4 text-3xl font-medium text-neutral-100">BS Software Engineering</h3>
-            <p className="mt-2 font-medium text-neutral-300">NUML Islamabad</p>
-            <p className="mt-1 text-sm text-neutral-500">2018 — 2022</p>
-            <p className="mt-5 max-w-md leading-7 text-neutral-400">
+            <p data-reveal className={microLabel + " text-neutral-500"}>Degree</p>
+            <h3 data-reveal className="mt-4 text-3xl font-medium text-neutral-100">BS Software Engineering</h3>
+            <p data-reveal className="mt-2 font-medium text-neutral-300">NUML Islamabad</p>
+            <p data-reveal className="mt-1 text-sm text-neutral-500">2018 — 2022</p>
+            <p data-reveal className="mt-5 max-w-md leading-7 text-neutral-400">
               A software engineering foundation — data structures, databases,
               and system design — that shows up in how I structure production
               code today.
@@ -1097,10 +1149,10 @@ export default function Home() {
           </div>
           {/* Currently looking for. */}
           <div className={"border-t pt-8 " + hairline}>
-            <p className={microLabel + " text-neutral-500"}>Currently looking for</p>
-            <h3 className="mt-4 font-serif text-3xl italic text-neutral-100">Software Engineer roles</h3>
-            <p className="mt-2 font-semibold text-neutral-400">{profile.title}</p>
-            <p className="mt-5 max-w-md leading-7 text-neutral-400">
+            <p data-reveal className={microLabel + " text-neutral-500"}>Currently looking for</p>
+            <h3 data-reveal className="mt-4 font-serif text-3xl italic text-neutral-100">Software Engineer roles</h3>
+            <p data-reveal className="mt-2 font-semibold text-neutral-400">{profile.title}</p>
+            <p data-reveal className="mt-5 max-w-md leading-7 text-neutral-400">
               Open to Software Engineer roles — frontend, backend, or full-stack —
               on a team where I can own features end to end: React interfaces,
               Node.js and Python/FastAPI backends, REST APIs, PostgreSQL/MongoDB
@@ -1113,15 +1165,15 @@ export default function Home() {
       {/* ---------- CONTACT (light sheet over black) ---------- */}
       <section id="contact" className="px-3 pt-10 md:px-5">
         {/* Off-white sheet, big rounded bottom corners. */}
-        <div className="gs-fade rounded-b-[48px] rounded-t-[28px] bg-[#f2f0eb] px-6 py-20 text-black md:px-14 md:py-28">
-          <p className={microLabel + " text-neutral-500"}>
+        <div className="rounded-b-[48px] rounded-t-[28px] bg-[#f2f0eb] px-6 py-20 text-black md:px-14 md:py-28">
+          <p data-reveal className={microLabel + " text-neutral-500"}>
             <span className="text-[#E30613]">(06)</span>&nbsp;&nbsp;Contact
           </p>
           {/* Huge heading, sans + italic serif. */}
-          <h2 className="mt-6 text-[15vw] font-medium leading-[0.92] tracking-[-0.03em] sm:text-8xl lg:text-9xl">
+          <h2 data-reveal className="mt-6 text-[15vw] font-medium leading-[0.92] tracking-[-0.03em] sm:text-8xl lg:text-9xl">
             Let&rsquo;s <span className="font-serif italic font-normal tracking-normal">talk</span>
           </h2>
-          <p className="mt-8 max-w-2xl text-lg leading-8 text-neutral-600">
+          <p data-reveal className="mt-8 max-w-2xl text-lg leading-8 text-neutral-600">
             Open to Software Engineer roles — frontend, backend, or full-stack.
             My inbox is open — I&rsquo;ll get back to you with honest timelines
             and a clear plan.
@@ -1155,13 +1207,13 @@ export default function Home() {
       {/* Black footer, huge name cropped at the bottom edge. */}
       <footer className="overflow-hidden px-5 pt-16 md:px-10">
         <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-neutral-500">
-          <span>© {new Date().getFullYear()} {profile.name}</span>
-          <span className={"font-semibold uppercase tracking-widest"}>{profile.title}</span>
-          <span>{profile.email}</span>
+          <span data-reveal>© {new Date().getFullYear()} {profile.name}</span>
+          <span data-reveal className={"font-semibold uppercase tracking-widest"}>{profile.title}</span>
+          <span data-reveal>{profile.email}</span>
         </div>
         {/* Huge cropped name: translate down so bottom is cut off. */}
         <p
-          className="footer-name mt-10 translate-y-[18%] whitespace-nowrap text-center text-[16vw] font-medium leading-none tracking-[-0.04em] text-neutral-100"
+          className="footer-name mt-10 translate-y-[18%] whitespace-nowrap text-center text-[12.5vw] font-medium leading-none tracking-[-0.04em] text-neutral-100"
           aria-hidden="true"
         >
           Fahad <span className="font-serif italic font-normal tracking-normal">Hussain</span>
