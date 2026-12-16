@@ -110,12 +110,10 @@ const jobs = [
 ];
 
 // Projects — same order, names and tech as the fixed CV.
-// date = small label. panel = preview background classes.
+// panel = preview background classes. No years / category labels (user request).
 const projects = [
   {
     title: "RAG AI Document Chatbot",
-    kind: "Production · Mehdi Technologies",
-    date: "2025 — 2026",
     desc: "Private document Q&A over PDFs and text files using semantic chunking, embeddings, and top-K similarity search; about 85% answer relevance in internal tests.",
     details: "10,000+ FAISS vectors, about 65% less manual search, answers in under 1 second — in production at Mehdi Technologies.",
     tech: "Python · React · FastAPI · LangChain · FAISS",
@@ -125,8 +123,6 @@ const projects = [
   },
   {
     title: "Multi-Portal Blogs & Jobs Dashboard",
-    kind: "Production · Mehdi Technologies",
-    date: "2025 — 2026",
     desc: "Role-based admin dashboard with CRUD across blogs, jobs, applicants, and content, with input validation and optimized SQL queries.",
     details: "20+ REST endpoints secured with JWT authentication and role-based access, consolidating admin operations into one system.",
     tech: "React · FastAPI · PostgreSQL · Supabase · JWT/RBAC",
@@ -136,8 +132,6 @@ const projects = [
   },
   {
     title: "WorkSphere — Visual Team Project Management Platform",
-    kind: "Personal project",
-    date: "Personal",
     desc: "Team workspace platform for organising workspaces, projects, and assigned tasks with visual progress tracking.",
     details: "Teams create workspaces, break work into tasks, and track progress in one shared place.",
     tech: "Next.js · React · Tailwind CSS",
@@ -147,8 +141,6 @@ const projects = [
   },
   {
     title: "Shopify Store Scraper",
-    kind: "Code Alpha",
-    date: "2023 — 2024",
     desc: "Automated extraction of product catalogs, variants, and third-party app data into Supabase, with CSV export for competitor research.",
     details: "Turns messy storefront pages into clean, structured product data other tools can use.",
     tech: "Python · FastAPI · Supabase",
@@ -158,8 +150,6 @@ const projects = [
   },
   {
     title: "Maxfit Fitness Application Backend",
-    kind: "Personal project",
-    date: "Personal",
     desc: "REST API backend for a fitness platform modelling dynamic health data for 10+ metric types in MongoDB, with SQL reporting queries.",
     details: "Backend/API project: dynamic health-data models in MongoDB with SQL reporting on top.",
     tech: "Python · FastAPI · MongoDB · SQL",
@@ -169,6 +159,16 @@ const projects = [
   },
 ];
 
+
+
+// Gallery drum panels: 5 projects + 3 detail panels = 8 cards.
+// No years, no category labels on any card.
+const galleryPanels = [
+  ...projects.map((item) => ({ title: item.title, tech: item.tech, url: item.url, panel: item.panel })),
+  { title: "Secure APIs", tech: "JWT · RBAC · REST", url: "#skills", panel: "from-[#07131a] via-[#050a12] to-black" },
+  { title: "Production AI", tech: "LangChain · FAISS · Embeddings", url: "#skills", panel: "from-[#1a0505] via-[#12060a] to-black" },
+  { title: "End-to-End Delivery", tech: "Railway · GitHub Actions · CI/CD", url: "#experience", panel: "from-[#12071f] via-[#0a0614] to-black" },
+];
 
 // Small shared class strings (keeps JSX below shorter and consistent).
 const microLabel = "text-[11px] font-semibold uppercase tracking-[0.22em]";
@@ -247,8 +247,9 @@ export default function Home() {
   const [openSkill, setOpenSkill] = useState(0);
   // copied = "Copied" feedback on the copy-email button.
   const [copied, setCopied] = useState(false);
-  // progress = scroll percentage 0-100 for the left counter.
-  const [progress, setProgress] = useState(0);
+  // rail = right sidebar state: visible?, active section index,
+  // fill amount (0-1) per segment, and label playhead position %.
+  const [rail, setRail] = useState({ visible: false, active: 0, fills: [0, 0, 0, 0, 0], playhead: 0 });
   // cursorRef = the VIEW PROJECT pill that follows the mouse.
   const cursorRef = useRef(null);
   // previewRef = the project preview panel (mouse area).
@@ -430,62 +431,45 @@ export default function Home() {
 
 
 
-      // ---- CIRCULAR PROJECTS RING (after Projects) ----
-      // Math idea: 5 panels sit on a circle. Each panel wrapper is
-      // rotated by its angle (0, 72, 144, 216, 288 degrees) in JSX,
-      // and the card is placed at radius var(--orbit-r) from centre.
-      // Scrolling rotates the whole ring; each card counter-rotates
-      // by the same amount, so cards stay upright and readable.
-      // Scrub ties rotation to the scrollbar: scroll down = ring
-      // turns one way, scroll up = it reverses exactly.
-      mm.add("(min-width: 768px)", () => {
-        // Centre words start faint; they brighten during the pin.
+      // ---- GALLERY: CSS 3D TILTED DRUM (like reference) ----
+      // Idea: 8 cards stand on a circle (rotateY(angle) then push
+      // out translateZ(radius) in JSX). The whole ring is tilted
+      // rotateX(62deg), so front cards look large at the bottom,
+      // back cards small at the top, side cards become slivers.
+      // Scrolling scrubs ring rotationY 0 -> -260deg (counter-
+      // clockwise on screen). Cards are rigid (no counter-rotate),
+      // back cards show mirrored (backface-visibility: visible).
+      // Scrub ties it to the scrollbar: scroll up = exact reverse.
+      // Transform only = smooth, no WebGL, no lag.
+      function galleryTimeline(end) {
+        // Centre words start faint; they brighten, then fade out.
         gsap.set(".orbit-word", { opacity: 0.15, y: 8 });
-        const orbitTl = gsap.timeline({
+        const tl = gsap.timeline({
           scrollTrigger: {
             trigger: ".orbit-section",
             start: "top top",
-            end: "+=160%", // Pin for 1.6 extra screens of scroll.
+            end: end, // Long pin, like reference gallery.
             scrub: 0.6,
             pin: true,
             anticipatePin: 1,
           },
         });
-        // Ring turns 150 degrees clockwise as you scroll down.
-        orbitTl.fromTo(".orbit-ring", { rotation: 0 }, { rotation: 150, ease: "none", duration: 1 }, 0);
-        // Each card counter-rotates -150deg from its start angle,
-        // cancelling the ring turn so text stays upright.
-        gsap.utils.toArray(".orbit-card").forEach((card) => {
-          const startAngle = Number(card.dataset.angle || 0);
-          orbitTl.fromTo(card,
-            { rotation: -startAngle },
-            { rotation: -startAngle - 150, ease: "none", duration: 1 }, 0);
-        });
-        // Centre statement reveals word by word (reversible scrub).
-        orbitTl.to(".orbit-word", { opacity: 1, y: 0, ease: "none", stagger: 0.05, duration: 0.6 }, 0.1);
-      });
-      // Phone: no pin (fast touch scroll), ring still turns and
-      // reverses with scroll as the section passes through.
-      mm.add("(max-width: 767px)", () => {
-        const orbitTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: ".orbit-section",
-            start: "top 85%",
-            end: "bottom 15%",
-            scrub: 0.6,
-          },
-        });
-        orbitTl.fromTo(".orbit-ring", { rotation: 0 }, { rotation: 110, ease: "none", duration: 1 }, 0);
-        gsap.utils.toArray(".orbit-card").forEach((card) => {
-          const startAngle = Number(card.dataset.angle || 0);
-          orbitTl.fromTo(card,
-            { rotation: -startAngle },
-            { rotation: -startAngle - 110, ease: "none", duration: 1 }, 0);
-        });
-        orbitTl.fromTo(".orbit-word",
-          { opacity: 0.15, y: 8 },
-          { opacity: 1, y: 0, ease: "none", stagger: 0.05, duration: 0.6 }, 0.1);
-      });
+        // Entry: thick red band sweeps down and away.
+        tl.fromTo(".gallery-band", { yPercent: -110 }, { yPercent: 110, ease: "none", duration: 0.12 }, 0);
+        // The drum turns. rotationX stays 62deg (the tilt).
+        tl.fromTo(".orbit-ring",
+          { rotationX: 62, rotationY: 0 },
+          { rotationX: 62, rotationY: -260, ease: "none", duration: 1 }, 0);
+        // Centre statement reveals word by word (reversible).
+        tl.to(".orbit-word", { opacity: 1, y: 0, ease: "none", stagger: 0.02, duration: 0.35 }, 0.05);
+        // Then statement fades up and out near the end.
+        tl.to(".orbit-centre", { opacity: 0, y: -24, ease: "none", duration: 0.18 }, 0.72);
+        // Exit: whole drum fades and sinks slightly.
+        tl.to(".orbit-stage", { opacity: 0.25, y: 40, ease: "none", duration: 0.15 }, 0.85);
+      }
+      // Desktop: long pin. Phone: shorter pin, smaller drum (CSS var).
+      mm.add("(min-width: 768px)", () => galleryTimeline("+=380%"));
+      mm.add("(max-width: 767px)", () => galleryTimeline("+=220%"));
 
       // ---- FOOTER NAME: rises slightly as footer appears ----
       gsap.from(".footer-name", {
@@ -510,35 +494,67 @@ export default function Home() {
   }, []);
 
   // ----------------------------------------------------------
-  // SCROLL PROGRESS COUNTER (left rail, desktop)
+  // RIGHT SIDEBAR BAR (segments + travelling section label)
   // ----------------------------------------------------------
+  // 5 segments: About / Projects / Gallery / Skills / Contact.
+  // White fill grows inside each segment as that section scrolls
+  // past screen centre. Only the current label shows, travelling
+  // with the fill playhead. Hidden in hero + light Contact sheet.
   useEffect(() => {
-    // ticking flag = only one update per animation frame (no lag).
+    // Section ids in rail order + segment size proportions.
+    const ids = ["about", "projects", "motion", "skills", "contact"];
+    const sizes = [19, 11, 42, 16, 11];
+    const total = sizes.reduce((a, b) => a + b, 0);
     let ticking = false;
-    // This runs on every scroll event.
-    function onScroll() {
-      // If an update is already queued, skip.
-      if (ticking) return;
-      ticking = true;
-      // requestAnimationFrame = run just before next screen paint.
-      requestAnimationFrame(() => {
-        // Total scrollable distance of the page.
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        // Percentage scrolled, rounded to a whole number.
-        const pct = max > 0 ? Math.round((window.scrollY / max) * 100) : 0;
-        // Only re-render when the number actually changed.
-        setProgress((old) => (old === pct ? old : pct));
-        ticking = false;
+    function update() {
+      const vh = window.innerHeight;
+      const centre = vh * 0.55; // Fill line = just below screen centre.
+      const fills = [];
+      let active = 0;
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (!el) { fills.push(0); return; }
+        // Pinned sections sit inside a .pin-spacer; measure that,
+        // so fill keeps growing during the pin (gallery/hero).
+        const box = el.closest(".pin-spacer") || el;
+        const rect = box.getBoundingClientRect();
+        // Fill = how much of the section has passed the centre line.
+        const fill = Math.max(0, Math.min(1, (centre - rect.top) / Math.max(1, rect.height)));
+        fills.push(fill);
+        // Active = last section whose top passed the centre line.
+        if (rect.top <= centre) active = i;
+      });
+      // Playhead % = start of active segment + its fill share.
+      let startPct = 0;
+      for (let i = 0; i < active; i++) startPct += (sizes[i] / total) * 100;
+      const playhead = startPct + fills[active] * (sizes[active] / total) * 100;
+      // Visible only on dark sections: after hero, before the
+      // light Contact sheet takes over the screen.
+      const aboutEl = document.getElementById("about");
+      const contactEl = document.getElementById("contact");
+      const pastHero = aboutEl && aboutEl.getBoundingClientRect().top < vh * 1.35;
+      const contactIn = contactEl && contactEl.getBoundingClientRect().top < vh * 0.6;
+      const next = { visible: Boolean(pastHero && !contactIn), active, fills, playhead };
+      // Re-render only when something visibly changed (rounded).
+      setRail((old) => {
+        const key = (r) => [r.visible, r.active, Math.round(r.playhead * 2),
+          r.fills.map((f) => Math.round(f * 50)).join(",")].join("|");
+        return key(old) === key(next) ? old : next;
       });
     }
-    // Listen to scroll. passive:true = browser never waits for us (fast).
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { update(); ticking = false; });
+    }
     window.addEventListener("scroll", onScroll, { passive: true });
-    // Run once so the counter is right on load.
-    onScroll();
-    // Cleanup: stop listening when component is removed.
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    update();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
-
 
   // ----------------------------------------------------------
   // RED AURORA CANVAS (hero background, mouse-velocity stirred)
@@ -698,19 +714,57 @@ export default function Home() {
         </div>
       </header>
 
-      {/* ---------- LEFT PROGRESS COUNTER + RIGHT RAIL (desktop) ---------- */}
-      {/* Left: (NN) percent, fixed middle-left. */}
-      <div className={"fixed left-5 top-1/2 z-40 hidden -translate-y-1/2 text-neutral-500 lg:block " + microLabel} aria-hidden="true">
-        ({String(progress).padStart(2, "0")})
-      </div>
-      {/* Right: thin rail with red fill showing scroll progress. */}
-      <div className="fixed right-5 top-1/2 z-40 hidden h-40 w-px -translate-y-1/2 bg-white/15 lg:block" aria-hidden="true">
-        {/* Red fill height = progress %. Transform scaleY = GPU-friendly. */}
-        <div
-          className="h-full w-full origin-top bg-[#E30613]"
-          style={{ transform: "scaleY(" + progress / 100 + ")" }}
-        ></div>
-      </div>
+      {/* ---------- RIGHT SIDEBAR BAR (like reference pic) ---------- */}
+      {/* Fixed far right: 2px track, 5 segments with 4px gaps. */}
+      {/* White fill grows per section; dark grey = not reached yet. */}
+      {/* Only current label shows, travelling with the playhead. */}
+      {/* Hidden during hero and light Contact section. */}
+      <nav
+        aria-label="Section progress"
+        className={
+          "fixed right-3 top-[11.5vh] z-40 hidden h-[77vh] transition-opacity duration-500 md:block lg:right-5 " +
+          (rail.visible ? "opacity-100" : "pointer-events-none opacity-0")
+        }
+      >
+        {/* Travelling label: right-aligned, left of the bar. */}
+        <span
+          className="absolute right-[14px] -translate-y-1/2 whitespace-nowrap text-right text-[13px] font-medium text-white"
+          style={{ top: rail.playhead + "%" }}
+          aria-hidden="true"
+        >
+          {["About", "Projects", "Gallery", "Skills", "Contact"][rail.active]}
+        </span>
+        {/* Segments column: flex-grow = proportion sizes. */}
+        <div className="flex h-full w-[2px] flex-col gap-[4px]">
+          {[
+            { id: "about", label: "About", size: 19 },
+            { id: "projects", label: "Projects", size: 11 },
+            { id: "motion", label: "Gallery", size: 42 },
+            { id: "skills", label: "Skills", size: 16 },
+            { id: "contact", label: "Contact", size: 11 },
+          ].map((seg, i) => (
+            // Clickable segment: smooth-scrolls to its section.
+            // Wider invisible hit area (w-5, shifted) = easy to click,
+            // visible track stays 2px like the reference picture.
+            <button
+              key={seg.id}
+              aria-label={"Go to " + seg.label}
+              onClick={() => document.getElementById(seg.id)?.scrollIntoView({ behavior: "smooth" })}
+              className="group relative -ml-[9px] w-5 cursor-pointer"
+              style={{ flexGrow: seg.size, flexBasis: 0 }}
+            >
+              {/* Dark grey unfilled track. */}
+              <span className="absolute left-[9px] top-0 h-full w-[2px] bg-neutral-700" aria-hidden="true"></span>
+              {/* White fill: height = section progress. */}
+              <span
+                className="absolute left-[9px] top-0 w-[2px] bg-white"
+                style={{ height: rail.fills[i] * 100 + "%" }}
+                aria-hidden="true"
+              ></span>
+            </button>
+          ))}
+        </div>
+      </nav>
 
       {/* ---------- HERO ---------- */}
       {/* Full-screen red aurora + huge name low on screen, like reference. */}
@@ -901,7 +955,7 @@ export default function Home() {
                 >
                   {/* Small labels: index + kind. */}
                   <span data-reveal className={microLabel + " text-neutral-500"}>
-                    <span className="text-[#E30613]">({index + 1})</span>&nbsp;&nbsp;{item.kind}
+                    <span className="text-[#E30613]">({index + 1})</span>
                   </span>
                   {/* Title: white when active, dark grey when not. */}
                   <span
@@ -944,8 +998,7 @@ export default function Home() {
                     className={"preview-swap flex aspect-[4/3] flex-col justify-between bg-gradient-to-br p-7 md:p-9 " + project.panel}
                   >
                     {/* Top labels: date left, PREVIEW right. */}
-                    <div className={"flex items-center justify-between text-neutral-400 " + microLabel}>
-                      <span>{project.date}</span>
+                    <div className={"flex items-center justify-end text-neutral-400 " + microLabel}>
                       <span>Preview</span>
                     </div>
                     {/* Middle: big serif title + description (illustrated panel, */}
@@ -974,7 +1027,7 @@ export default function Home() {
                 </a>
                 {/* Counter under preview. */}
                 <p data-reveal className={"mt-4 text-neutral-500 " + microLabel}>
-                  ({activeProject + 1} / {projects.length})&nbsp;&nbsp;{project.kind}
+                  ({activeProject + 1} / {projects.length})
                 </p>
               </div>
             </div>
@@ -982,51 +1035,73 @@ export default function Home() {
         </section>
 
 
-        {/* ---------- CIRCULAR PROJECTS (ring in motion) ---------- */}
-        {/* Panels arranged in a circle around centre text. Scroll */}
-        {/* rotates the ring; scrolling up reverses it (scrub). */}
-        {/* --orbit-r = circle radius, smaller on phone. */}
+        {/* ---------- GALLERY: 3D CIRCULAR DRUM ---------- */}
+        {/* 8 cards on a tilted ring. Scroll rotates the drum; */}
+        {/* scroll up reverses it. Centre statement reveals, then fades. */}
+        {/* --orbit-z = ring radius (smaller on phone). */}
         <section
           id="motion"
-          className="orbit-section relative z-10 flex h-[100svh] min-h-[640px] items-center justify-center overflow-hidden px-5 [--orbit-r:34vw] md:[--orbit-r:min(32vw,340px)]"
+          className="orbit-section relative z-10 h-[100svh] min-h-[640px] overflow-hidden [--orbit-z:clamp(230px,62vw,300px)] md:[--orbit-z:clamp(340px,38vw,520px)]"
         >
-          {/* Ring: square box centred; GSAP rotates this whole box. */}
-          <div className="orbit-ring absolute left-1/2 top-1/2 aspect-square w-[min(92vw,820px)] -translate-x-1/2 -translate-y-1/2" aria-label="Projects in circular motion">
-            {projects.map((item, index) => {
-              // Angle for this panel: full circle 360 / 5 projects.
-              const angle = index * (360 / projects.length);
-              return (
-                // Wrapper rotated to this panel's angle on the circle.
-                <div key={index} className="absolute inset-0" style={{ transform: "rotate(" + angle + "deg)" }}>
-                  {/* Positioner: sits at radius from centre, centred on itself. */}
-                  <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: "calc(50% + var(--orbit-r))" }}>
-                    {/* Card: GSAP counter-rotates it to stay upright. */}
-                    {/* data-angle tells GSAP its starting angle. */}
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener"
-                      data-angle={angle}
-                      className={"orbit-card block w-[34vw] max-w-[150px] rounded-2xl border border-white/10 bg-gradient-to-br p-4 shadow-2xl md:w-56 md:max-w-none md:rounded-[24px] md:p-6 " + item.panel}
-                    >
-                      <span className={microLabel + " text-neutral-500"}>{item.date}</span>
-                      <span className="mt-2 block font-serif text-lg italic leading-tight text-neutral-100 md:mt-3 md:text-2xl">
-                        {item.title}
-                      </span>
-                      <span className="mt-2 hidden text-xs leading-5 text-neutral-500 md:block">{item.tech}</span>
-                      <span className="mt-3 block h-1.5 w-1.5 rounded-full bg-[#E30613]" aria-hidden="true"></span>
-                    </a>
-                  </div>
-                </div>
-              );
-            })}
+          {/* Thick red entry band sweeping through at section start. */}
+          <div className="gallery-band pointer-events-none absolute inset-x-0 top-0 z-20 h-[16vh] bg-[#E30613]" aria-hidden="true"></div>
+          {/* Stage: perspective gives the 3D depth (front big, back small). */}
+          <div
+            className="orbit-stage absolute inset-0 flex items-center justify-center"
+            style={{ perspective: "1200px" }}
+          >
+            {/* Ring: preserve-3d keeps cards in real 3D space. */}
+            {/* Static tilt in style = reduced-motion/no-JS still looks right. */}
+            <div
+              className="orbit-ring relative h-0 w-0 will-change-transform"
+              style={{ transform: "rotateX(62deg) rotateY(-18deg)", transformStyle: "preserve-3d" }}
+              aria-label="Projects in circular motion"
+            >
+              {galleryPanels.map((item, index) => {
+                // Angle for this card: full circle 360 / 8 cards = 45deg each.
+                const angle = index * 45;
+                const external = item.url.startsWith("http");
+                return (
+                  // Card placed on the ring: turn to its angle, push out
+                  // by radius. Rigid card, backface visible (mirrored at back).
+                  <a
+                    key={index}
+                    href={item.url}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener" : undefined}
+                    className={
+                      "absolute left-1/2 top-1/2 block h-[170px] w-[250px] rounded-2xl border border-white/10 bg-gradient-to-br p-5 shadow-2xl md:h-[210px] md:w-[320px] md:rounded-[24px] md:p-6 " +
+                      item.panel
+                    }
+                    style={{
+                      transform:
+                        "translate(-50%, -50%) rotateY(" + angle + "deg) translateZ(var(--orbit-z))",
+                      backfaceVisibility: "visible",
+                    }}
+                  >
+                    {/* Mock-UI bars inside the illustrated panel. */}
+                    <span className="flex gap-1.5" aria-hidden="true">
+                      <span className="h-2 w-2 rounded-full bg-white/25"></span>
+                      <span className="h-2 w-2 rounded-full bg-white/15"></span>
+                      <span className="h-2 w-2 rounded-full bg-[#E30613]"></span>
+                    </span>
+                    <span className="mt-5 block font-serif text-2xl italic leading-tight text-neutral-100 md:text-3xl">
+                      {item.title}
+                    </span>
+                    <span className="mt-2 block text-xs leading-5 text-neutral-500">{item.tech}</span>
+                    <span className="mt-4 block h-1.5 w-16 rounded-full bg-white/15" aria-hidden="true"></span>
+                    <span className="mt-2 block h-1.5 w-10 rounded-full bg-white/10" aria-hidden="true"></span>
+                  </a>
+                );
+              })}
+            </div>
           </div>
-          {/* Centre text: different wording, word reveal on scroll. */}
-          <div className="pointer-events-none relative z-10 max-w-[58vw] text-center md:max-w-md">
+          {/* Centre statement: different text, word reveal, then fades. */}
+          <div className="orbit-centre pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center">
             <p className={microLabel + " text-neutral-500"}>
               <span className="text-[#E30613]">●</span>&nbsp;&nbsp;In motion
             </p>
-            <p className="mt-4 text-2xl font-medium leading-[1.2] tracking-[-0.01em] text-neutral-100 md:text-5xl">
+            <p className="mt-4 max-w-[70vw] text-2xl font-medium leading-[1.2] tracking-[-0.01em] text-neutral-100 md:max-w-md md:text-5xl">
               {["Good", "work", "keeps", "turning", "—", "every", "project", "teaches", "the", "next", "one."].map((word, i) => (
                 <span key={i} className={"orbit-word inline-block " + (word === "turning" || word === "next" ? "font-serif italic font-normal" : "")}>
                   {word}&nbsp;
@@ -1053,6 +1128,11 @@ export default function Home() {
                 products — frontend interfaces, backend APIs, databases,
                 and production AI.
               </p>
+              {/* Contact link below statement, like reference Skills. */}
+              {/* Hairline divider, then plain bold roll link to Contact. */}
+              <div className={"mt-10 max-w-md border-t pt-6 " + hairline}>
+                <RollLink href="#contact" text="CONTACT ME✦" className="text-base font-bold uppercase tracking-wide text-white" />
+              </div>
             </div>
 
             {/* RIGHT: accordion. Only one category open at a time. */}
