@@ -416,11 +416,13 @@ export default function Home() {
       gsap.utils.toArray(".project-row").forEach((row, index) => {
         ScrollTrigger.create({
           trigger: row,
-          start: "top 55%",   // Active when row reaches screen middle.
-          end: "bottom 45%",
-          // Fires when scrolling down into the row, or back up into it.
-          onEnter: () => setActiveProject(index),
-          onEnterBack: () => setActiveProject(index),
+          // Centre band: row active while it crosses screen middle,
+          // same moment its title turns white (reference timing).
+          start: "top 58%",
+          end: "bottom 42%",
+          // onToggle fires both directions: scroll down AND up,
+          // so title + preview + counter always show same project.
+          onToggle: (self) => { if (self.isActive) setActiveProject(index); },
         });
       });
 
@@ -908,27 +910,23 @@ export default function Home() {
             choosing the tool that fits the problem instead of forcing one stack
             everywhere.
           </p>
-          <p data-reveal>
-            Good software starts before the code:{" "}
-            <strong className="text-neutral-100">understand the user</strong>, keep the system
-            simple, and make it{" "}
-            <strong className="text-neutral-100">secure and fast</strong>. That approach shipped
-            a multi-portal platform with{" "}
-            <strong className="text-neutral-100">JWT/RBAC</strong> access and an AI document
-            search over <strong className="text-neutral-100">10,000+ vectors</strong> that cut
-            manual lookup by <strong className="text-neutral-100">about 65%</strong>, with
-            answers in under a second.
-          </p>
           </div>
           {/* Portrait: red rectangle bleeding off the right edge. */}
           <div className="relative lg:col-span-5">
             <a href="#contact" className={microLabel + " mb-5 inline-block text-neutral-500 transition-colors hover:text-white"}>
               Info <span aria-hidden="true">→</span>
             </a>
-            <div className="about-portrait relative -mr-5 h-[480px] overflow-hidden bg-[#E30613] md:-mr-10 md:h-[560px] lg:-mr-[calc(2.5rem)]">
-              {/* Photo: grayscale, sharp, red showing through blend. */}
-              <img src={profile.photo} alt="Portrait of Fahad Hussain" className="h-[112%] w-full scale-110 object-cover opacity-80 grayscale contrast-125 mix-blend-luminosity" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" aria-hidden="true"></div>
+            {/* Panel: red gradient background, big rounded LEFT corners */}
+            {/* like reference. Person stays natural — NO red tint on him. */}
+            <div className="about-portrait relative -mr-5 h-[480px] overflow-hidden rounded-l-[90px] bg-gradient-to-l from-[#E10600] to-[#8F000A] md:-mr-10 md:h-[560px] md:rounded-l-[120px] lg:-mr-[calc(2.5rem)]">
+              {/* Photo: natural colours only. Removed grayscale + */}
+              {/* mix-blend-luminosity + opacity — that pink/red wash */}
+              {/* over skin/hair/shirt was the tint problem. */}
+              <img src={profile.photo} alt="Portrait of Fahad Hussain" className="h-[112%] w-full scale-110 object-cover contrast-[1.05] saturate-[0.9]" />
+              {/* Red only at left edge (rim light feel), face untouched. */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#E10600]/45 via-transparent to-transparent" aria-hidden="true"></div>
+              {/* Soft dark fade at bottom only. */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" aria-hidden="true"></div>
             </div>
           </div>
         </div>
@@ -945,7 +943,9 @@ export default function Home() {
 
       <div className="relative">
         {/* ---------- PROJECTS ---------- */}
-        <section id="projects" className="relative z-10 overflow-hidden px-5 py-20 md:px-10 md:py-32">
+        {/* overflow-x-clip (NOT overflow-hidden): hidden breaks */}
+        {/* position:sticky, so preview scrolled away after project 3. */}
+        <section id="projects" className="relative z-10 overflow-x-clip px-5 py-20 md:px-10 md:py-32">
           {/* Thick wavy red ribbon behind the list; exits top on scroll. */}
           <svg className="projects-ribbon pointer-events-none absolute inset-0 z-0 h-full w-full" viewBox="0 0 1440 1600" preserveAspectRatio="none" aria-hidden="true">
             <path d="M -120 260 C 360 60, 760 520, 620 820 C 500 1080, 180 1040, 260 1360 C 320 1580, 760 1560, 1560 1420" fill="none" stroke="#E30613" strokeWidth="105" strokeLinecap="round" opacity="0.92" />
@@ -998,7 +998,7 @@ export default function Home() {
 
             {/* RIGHT: sticky preview panel. */}
             <div className="order-1 lg:order-2">
-              <div className="sticky top-24">
+              <div className="sticky top-[16vh]">
                 {/* Preview link: whole panel opens the GitHub link. */}
                 <a
                   ref={previewRef}
@@ -1042,7 +1042,7 @@ export default function Home() {
                   </span>
                 </a>
                 {/* Counter under preview. */}
-                <p data-reveal className={"mt-4 text-neutral-500 " + microLabel}>
+                <p className={"mt-4 text-neutral-500 " + microLabel}>
                   ({activeProject + 1} / {projects.length})
                 </p>
               </div>
