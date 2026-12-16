@@ -125,8 +125,10 @@ const projects = [
     details: "Documents are split into 512-token chunks, embedded, and indexed in FAISS with 10,000+ vectors. LangChain connects retrieval and generation so every answer is grounded in the source material. In production it cut manual document search time by about 65%, with answers returned in under 1 second.",
     // Tech line shown on the card.
     tech: "Python · LangChain · RAG · FAISS · Embeddings · LLM pipelines",
-    // "Visit Site" button link (real GitHub repo).
+    // Project link (real GitHub repo).
     url: "https://github.com/fahadhussainf786/Fullstack-Rag-AI-chatbot",
+    // Button text: this link opens the project repo on GitHub.
+    linkLabel: "View on GitHub ↗",
     // Card header color (Tailwind gradient classes).
     color: "from-blue-700 to-navy",
   },
@@ -141,8 +143,10 @@ const projects = [
     details: "A platform serving multiple user portals from one backend. It exposes 20+ REST endpoints secured with JWT authentication and role-based access control (RBAC), backed by a PostgreSQL data model designed around each portal's permissions, so every role sees exactly what it should — nothing more.",
     // Tech line on the card.
     tech: "React · FastAPI · PostgreSQL · REST APIs · JWT / RBAC",
-    // Visit Site link (GitHub profile; no public repo for this one).
+    // Project link (GitHub profile; no public repo for this one).
     url: "https://github.com/fahadhussainf786",
+    // Button text: this project has no public repo, so say so honestly.
+    linkLabel: "GitHub profile ↗",
     // Card header color.
     color: "from-teal-700 to-navy",
   },
@@ -159,6 +163,8 @@ const projects = [
     tech: "Next.js · React · Tailwind CSS · Workspaces · Task management",
     // Visit Site link (real GitHub repo).
     url: "https://github.com/fahadhussainf786/Worksphere-team-management-webapp",
+    // Button text: this link opens the project repo on GitHub.
+    linkLabel: "View on GitHub ↗",
     // Card header color.
     color: "from-violet-700 to-navy",
   },
@@ -175,6 +181,8 @@ const projects = [
     tech: "React · Vite · Express · MongoDB · JWT",
     // Visit Site link (GitHub profile).
     url: "https://github.com/fahadhussainf786",
+    // Button text: this project has no public repo, so say so honestly.
+    linkLabel: "GitHub profile ↗",
     // Card header color.
     color: "from-amber-600 to-navy",
   },
@@ -191,6 +199,8 @@ const projects = [
     tech: "Python · FastAPI · REST APIs · CSV export",
     // Visit Site link (real GitHub repo).
     url: "https://github.com/fahadhussainf786/Shopify-store-scraper-webapp",
+    // Button text: this link opens the project repo on GitHub.
+    linkLabel: "View on GitHub ↗",
     // Card header color.
     color: "from-green-700 to-navy",
   },
@@ -601,14 +611,14 @@ export default function Home() {
 
               {/* Buttons row. flex-wrap allows wrapping on small phones. */}
               <div className="mt-7 flex flex-wrap gap-3">
-                {/* Visit Site: opens GitHub link in a new tab. */}
+                {/* Project link: opens GitHub in a new tab. Text comes from linkLabel. */}
                 <a
                   href={project.url}
                   target="_blank"
                   rel="noopener"
                   className="rounded-full bg-navy px-5 py-2.5 font-semibold text-white transition hover:bg-accent"
                 >
-                  Visit Site ↗
+                  {project.linkLabel}
                 </a>
                 {/* See Details button: toggles showDetails true/false. */}
                 {/* !showDetails means "the opposite of current value". */}

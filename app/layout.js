@@ -8,11 +8,43 @@ import "./globals.css";
 // "metadata" sets the browser tab title and the search-engine description.
 // Next.js reads this exported object automatically. We never call it ourselves.
 export const metadata = {
+  // metadataBase is the live website address. Next.js uses it to build
+  // full links for the share-preview image below.
+  metadataBase: new URL("https://fahad-hussain-xi.vercel.app"),
   // This text shows in the browser tab and in Google search results.
   title: "Fahad Hussain — Software Engineer | Full-Stack Developer",
   // This short summary can show under the title in search results.
   description:
     "Software Engineer building web applications end to end with React, Next.js, Node.js, Python and FastAPI.",
+  // openGraph controls the preview card when the link is shared on
+  // LinkedIn, WhatsApp, or similar apps.
+  openGraph: {
+    // Card title shown in the preview.
+    title: "Fahad Hussain — Software Engineer | Full-Stack Developer",
+    // Card summary shown under the title.
+    description:
+      "React, Next.js, Node.js, Python and FastAPI. Production AI/RAG with 10,000+ FAISS vectors.",
+    // The live portfolio address.
+    url: "https://fahad-hussain-xi.vercel.app",
+    // Website name shown in the preview.
+    siteName: "Fahad Hussain — Portfolio",
+    // Preview image: made by app/opengraph-image.js (1200 x 630 pixels).
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Fahad Hussain — Software Engineer | Full-Stack Developer" }],
+    // This is a normal website page, not an article or video.
+    type: "website",
+  },
+  // twitter controls the same preview card on X (Twitter).
+  twitter: {
+    // "summary_large_image" means: show the big preview image.
+    card: "summary_large_image",
+    // Card title, same as above.
+    title: "Fahad Hussain — Software Engineer | Full-Stack Developer",
+    // Card summary, same as above.
+    description:
+      "React, Next.js, Node.js, Python and FastAPI. Production AI/RAG with 10,000+ FAISS vectors.",
+    // Same preview image, made by app/opengraph-image.js.
+    images: ["/opengraph-image"],
+  },
 };
 
 // RootLayout is a React component. Next.js calls it for every page.
