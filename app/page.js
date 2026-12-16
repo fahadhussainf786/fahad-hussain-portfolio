@@ -37,13 +37,6 @@ const profile = {
   linkedin: "https://www.linkedin.com/in/fahad-hussain-5a6669170",
 };
 
-// Three proof cards. Only true numbers.
-const highlights = [
-  { number: "1.5+", label: "Years of Experience", sub: "Full-stack development" },
-  { number: "7+", label: "Projects Completed", sub: "Web applications built end to end" },
-  { number: "20+", label: "REST API Endpoints", sub: "Secure backend systems with JWT and role-based access" },
-];
-
 // About statement, word by word (for the scroll reveal effect).
 // accent: true = that word is shown in italic serif (the mixed-type look).
 const statementWords = [
@@ -161,13 +154,14 @@ const projects = [
 
 
 
-// Gallery drum panels: 5 projects + 3 detail panels = 8 cards.
-// No years, no category labels on any card.
+// Gallery image cards: 5 projects + 3 visual variants = 8 cards.
+// Cards are pure visuals (gradient + mock-UI shapes, NO text on them).
+// label is only for screen readers / link names, never shown.
 const galleryPanels = [
-  ...projects.map((item) => ({ title: item.title, tech: item.tech, url: item.url, panel: item.panel })),
-  { title: "Secure APIs", tech: "JWT · RBAC · REST", url: "#skills", panel: "from-[#07131a] via-[#050a12] to-black" },
-  { title: "Production AI", tech: "LangChain · FAISS · Embeddings", url: "#skills", panel: "from-[#1a0505] via-[#12060a] to-black" },
-  { title: "End-to-End Delivery", tech: "Railway · GitHub Actions · CI/CD", url: "#experience", panel: "from-[#12071f] via-[#0a0614] to-black" },
+  ...projects.map((item) => ({ label: item.title, url: item.url, panel: item.panel })),
+  { label: "Secure APIs visual", url: "#skills", panel: "from-[#0a2a3a] via-[#07131a] to-black" },
+  { label: "Production AI visual", url: "#skills", panel: "from-[#3a0a0a] via-[#1a0505] to-black" },
+  { label: "Delivery visual", url: "#experience", panel: "from-[#241040] via-[#12071f] to-black" },
 ];
 
 // Small shared class strings (keeps JSX below shorter and consistent).
@@ -250,6 +244,8 @@ export default function Home() {
   // rail = right sidebar state: visible?, active section index,
   // fill amount (0-1) per segment, and label playhead position %.
   const [rail, setRail] = useState({ visible: false, active: 0, fills: [0, 0, 0, 0, 0], playhead: 0 });
+  // navHidden = top nav fades out during hero + gallery pins.
+  const [navHidden, setNavHidden] = useState(false);
   // cursorRef = the VIEW PROJECT pill that follows the mouse.
   const cursorRef = useRef(null);
   // previewRef = the project preview panel (mouse area).
@@ -352,13 +348,14 @@ export default function Home() {
           },
         });
 
-      // ---- RED CURVE: slow parallax drift behind Projects/Skills ----
-      gsap.fromTo(".red-curve",
-        { yPercent: -6 },
+      // ---- PROJECTS RED RIBBON: thick wavy band behind the list ----
+      // It drifts up and exits the top before the gallery pin starts.
+      gsap.fromTo(".projects-ribbon",
+        { yPercent: 12 },
         {
-          yPercent: 6, ease: "none",
+          yPercent: -55, ease: "none",
           scrollTrigger: {
-            trigger: ".curve-wrap", start: "top bottom", end: "bottom top",
+            trigger: "#projects", start: "top bottom", end: "bottom top",
             scrub: 0.6,
           },
         });
@@ -431,45 +428,85 @@ export default function Home() {
 
 
 
-      // ---- GALLERY: CSS 3D TILTED DRUM (like reference) ----
-      // Idea: 8 cards stand on a circle (rotateY(angle) then push
-      // out translateZ(radius) in JSX). The whole ring is tilted
-      // rotateX(62deg), so front cards look large at the bottom,
-      // back cards small at the top, side cards become slivers.
-      // Scrolling scrubs ring rotationY 0 -> -260deg (counter-
-      // clockwise on screen). Cards are rigid (no counter-rotate),
-      // back cards show mirrored (backface-visibility: visible).
-      // Scrub ties it to the scrollbar: scroll up = exact reverse.
-      // Transform only = smooth, no WebGL, no lag.
+      // ---- GALLERY: ELLIPTICAL ORBIT (like reference) ----
+      // 8 landscape image cards travel on a wide ellipse around the
+      // centre text. We compute each card position from its angle:
+      //   x = cos(angle) * radiusX,  y = sin(angle) * radiusY
+      // Front (bottom) cards are big, back (top) cards ~0.4x, side
+      // cards squash into thin slivers (scaleX) and back cards mirror.
+      // Scroll down: angle decreases, so the front card moves right
+      // and up the right side. Scroll up: exact reverse (scrub).
+      // One full 360deg turn over the pin. Transform/opacity only.
+      const orbitCards = gsap.utils.toArray(".orbit-card");
+      // renderOrbit(progress): place every card for this progress.
+      function renderOrbit(progress) {
+        // Ellipse radii: wide, shallow, fits inside the screen.
+        const radiusX = Math.min(window.innerWidth * 0.36, 540);
+        const radiusY = radiusX * 0.5;
+        // Tilt the whole ellipse major axis by about -14 degrees.
+        const tilt = -14 * Math.PI / 180;
+        orbitCards.forEach((card, index) => {
+          // Start angle: cards spread evenly, first card at front.
+          // Progress turns the ring one full circle (360deg).
+          const angle = (90 + index * 45 - progress * 360) * Math.PI / 180;
+          const sin = Math.sin(angle); // 1 = front/bottom, -1 = back/top
+          const cos = Math.cos(angle); // 1 = right side, -1 = left side
+          // Point on the ellipse, then rotate it by the tilt.
+          const ex = cos * radiusX;
+          const ey = sin * radiusY;
+          const x = ex * Math.cos(tilt) - ey * Math.sin(tilt);
+          const y = ex * Math.sin(tilt) + ey * Math.cos(tilt);
+          // Depth scale: front 1, back 0.4, sides in between.
+          const scale = 0.7 + sin * 0.3;
+          // Side cards foreshorten into slivers; back cards mirror.
+          const squash = (0.16 + Math.abs(sin) * 0.84) * (sin < -0.15 ? -1 : 1);
+          // Slight in-plane lean that changes around the ring.
+          const lean = cos * 9;
+          gsap.set(card, {
+            xPercent: -50, yPercent: -50, x: x, y: y,
+            scaleX: scale * squash, scaleY: scale, rotation: lean,
+            opacity: 0.55 + (sin + 1) * 0.225,
+            zIndex: Math.round(50 + sin * 40),
+          });
+        });
+      }
       function galleryTimeline(end) {
-        // Centre words start faint; they brighten, then fade out.
-        gsap.set(".orbit-word", { opacity: 0.15, y: 8 });
+        // Centre words start grey + soft; they sharpen mid-pin.
+        gsap.set(".orbit-word", { opacity: 0.25, filter: "blur(4px)" });
+        // Progress object GSAP scrubs from 0 to 1; every update
+        // re-places the cards on the ellipse (cheap: only 8 cards).
+        const state = { progress: 0 };
+        renderOrbit(0);
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: ".orbit-section",
             start: "top top",
-            end: end, // Long pin, like reference gallery.
+            end: end, // ~290vh desktop: 1 card step per ~0.36 viewport.
             scrub: 0.6,
             pin: true,
             anticipatePin: 1,
+            // Re-place cards if the window size changes.
+            onRefresh: () => renderOrbit(state.progress),
           },
         });
-        // Entry: thick red band sweeps down and away.
-        tl.fromTo(".gallery-band", { yPercent: -110 }, { yPercent: 110, ease: "none", duration: 0.12 }, 0);
-        // The drum turns. rotationX stays 62deg (the tilt).
-        tl.fromTo(".orbit-ring",
-          { rotationX: 62, rotationY: 0 },
-          { rotationX: 62, rotationY: -260, ease: "none", duration: 1 }, 0);
-        // Centre statement reveals word by word (reversible).
-        tl.to(".orbit-word", { opacity: 1, y: 0, ease: "none", stagger: 0.02, duration: 0.35 }, 0.05);
-        // Then statement fades up and out near the end.
-        tl.to(".orbit-centre", { opacity: 0, y: -24, ease: "none", duration: 0.18 }, 0.72);
-        // Exit: whole drum fades and sinks slightly.
-        tl.to(".orbit-stage", { opacity: 0.25, y: 40, ease: "none", duration: 0.15 }, 0.85);
+        // The orbit: one full turn, front card right -> up -> back.
+        tl.to(state, {
+          progress: 1, ease: "none", duration: 1,
+          onUpdate: () => renderOrbit(state.progress),
+        }, 0);
+        // Centre statement reveals word by word at 40-70% of pin.
+        tl.to(".orbit-word", {
+          opacity: 1, filter: "blur(0px)", ease: "none",
+          stagger: 0.025, duration: 0.22,
+        }, 0.4);
+        // Then the statement fades to grey and out.
+        tl.to(".orbit-centre", { opacity: 0, y: -20, ease: "none", duration: 0.12 }, 0.8);
+        // Exit: cards disperse (stage grows a little) and fade.
+        tl.to(".orbit-stage", { opacity: 0, scale: 1.12, ease: "none", duration: 0.14 }, 0.86);
       }
-      // Desktop: long pin. Phone: shorter pin, smaller drum (CSS var).
-      mm.add("(min-width: 768px)", () => galleryTimeline("+=380%"));
-      mm.add("(max-width: 767px)", () => galleryTimeline("+=220%"));
+      // Desktop: 290vh pin. Phone: shorter pin, smaller ellipse.
+      mm.add("(min-width: 768px)", () => galleryTimeline("+=290%"));
+      mm.add("(max-width: 767px)", () => galleryTimeline("+=200%"));
 
       // ---- FOOTER NAME: rises slightly as footer appears ----
       gsap.from(".footer-name", {
@@ -535,6 +572,12 @@ export default function Home() {
       const pastHero = aboutEl && aboutEl.getBoundingClientRect().top < vh * 1.35;
       const contactIn = contactEl && contactEl.getBoundingClientRect().top < vh * 0.6;
       const next = { visible: Boolean(pastHero && !contactIn), active, fills, playhead };
+      // Hide top nav while hero or gallery pin fills the screen.
+      const heroBox = document.querySelector(".hero-section")?.closest(".pin-spacer");
+      const galleryBox = document.getElementById("motion")?.closest(".pin-spacer");
+      const pinFills = (box) => box && box.getBoundingClientRect().top <= 2 &&
+        box.getBoundingClientRect().bottom >= vh - 2;
+      setNavHidden(Boolean(pinFills(heroBox) || pinFills(galleryBox)));
       // Re-render only when something visibly changed (rounded).
       setRail((old) => {
         const key = (r) => [r.visible, r.active, Math.round(r.playhead * 2),
@@ -698,7 +741,7 @@ export default function Home() {
 
       {/* ---------- TOP BAR ---------- */}
       {/* Fixed, mix-blend-difference keeps it readable over light sections. */}
-      <header className="fixed inset-x-0 top-0 z-50 mix-blend-difference">
+      <header className={"fixed inset-x-0 top-0 z-50 mix-blend-difference transition-opacity duration-500 " + (navHidden ? "pointer-events-none opacity-0" : "opacity-100")}>
         <div className="flex items-center justify-between px-5 py-5 md:px-10">
           {/* Name mark, roll effect on hover. */}
           <RollLink href="#top" text="Fahad Hussain" className="text-sm font-semibold text-white" />
@@ -777,14 +820,8 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/80 to-transparent" aria-hidden="true"></div>
 
         {/* Top-left manifesto (fades out during pin scrub). */}
-        <div className="hero-corner absolute left-5 top-24 z-20 max-w-xs text-white mix-blend-difference md:left-10">
-          <p className={microLabel}>Software Engineer</p>
-          <p className="mt-3 text-sm leading-6 text-neutral-300">
-            I build <span className="font-serif italic text-base">complete</span> web products —
-            frontend, backend APIs, databases — and <span className="font-serif italic text-base">ship</span> them
-            to production.
-          </p>
-          <p className={"mt-4 text-neutral-400 " + microLabel}>{profile.skillsLine}</p>
+        <div className="hero-corner absolute left-5 top-24 z-20 text-white mix-blend-difference md:left-[3vw]">
+          <p className="font-serif text-lg italic text-neutral-200">Software engineer, building complete web products.</p>
         </div>
 
         {/* NO picture in hero: center statement revealed in word gap. */}
@@ -816,37 +853,30 @@ export default function Home() {
           </span>
         </h1>
 
-        {/* Bottom hairline bar ~86% height: title left, bold links right. */}
-        <div className="hero-corner absolute inset-x-5 bottom-6 z-20 flex flex-wrap items-center justify-between gap-4 border-t border-white/25 pt-5 text-white mix-blend-difference md:inset-x-10">
-          <p className={microLabel + " font-bold"}>{profile.title}</p>
-          <div className={"flex gap-8 font-bold " + microLabel}>
-            <RollLink href={profile.github} text="GitHub" external />
+        {/* Bottom hairline bar like reference pic: version left, */}
+        {/* socials centre with wide gaps, WORK/ABOUT/CONTACT right. */}
+        <div className="hero-corner absolute inset-x-[3vw] bottom-7 z-20 flex items-center justify-between gap-4 border-t border-white/40 pt-5 text-[15px] font-bold uppercase text-white mix-blend-difference md:text-[17px]">
+          <span aria-hidden="true">→&nbsp;V1.0</span>
+          <div className="hidden items-center gap-10 md:flex lg:gap-16">
             <RollLink href={profile.linkedin} text="LinkedIn" external />
-            <RollLink href={"mailto:" + profile.email} text="Email" />
+            <span className="font-normal text-neutral-500" aria-hidden="true">/</span>
+            <RollLink href={profile.github} text="GitHub" external />
           </div>
-          <p className={microLabel + " hidden md:block"}>Scroll ↓</p>
-        </div>
-      </section>
-
-      {/* ---------- METRICS ---------- */}
-      <section className="px-5 py-20 md:px-10 md:py-28">
-        <div className="grid gap-4 md:grid-cols-3">
-          {highlights.map((item, index) => (
-            // Dark card: near-black grey, hairline border, big number.
-            <div key={index} className="gs-metric rounded-3xl border border-white/10 bg-[#101010] p-8 md:p-10">
-              <p data-reveal className="text-6xl font-extrabold tracking-tight text-neutral-100">{item.number}</p>
-              <p data-reveal className="mt-4 text-sm font-bold uppercase tracking-wide text-neutral-200">{item.label}</p>
-              <p data-reveal className="mt-2 text-sm leading-6 text-neutral-500">{item.sub}</p>
-            </div>
-          ))}
+          <div className="flex items-center gap-6 md:gap-10">
+            <RollLink href="#projects" text="Work" />
+            <RollLink href="#about" text="About" />
+            <RollLink href="#contact" text="Contact" />
+          </div>
         </div>
       </section>
 
       {/* ---------- ABOUT ---------- */}
       <section id="about" className="px-5 py-20 md:px-10 md:py-32">
-        <SectionHeading index="01" label="Profile" titleSans="About" titleSerif="me" />
-        {/* Statement: big mixed-type text, word-by-word scrub reveal. */}
-        <p className="statement mt-14 max-w-5xl text-[28px] font-medium leading-[1.25] tracking-[-0.01em] text-neutral-100 md:text-[40px]">
+        <h2 data-reveal className="text-6xl font-medium leading-none tracking-[-0.03em] text-neutral-100 md:text-7xl">
+          About <span className="font-serif italic font-normal">me</span>
+        </h2>
+        {/* Statement: clean mixed-type text, word-by-word scrub reveal. */}
+        <p className="statement mt-12 max-w-4xl text-[26px] font-medium leading-[1.35] tracking-[-0.01em] text-neutral-100 md:text-[36px]">
           {statementWords.map((word, i) => (
             // Each word is a span so GSAP can brighten them one by one.
             <span
@@ -857,10 +887,16 @@ export default function Home() {
             </span>
           ))}
         </p>
-        {/* Text left, large oval portrait right bleeding off edge, */}
+        {/* Quiet proof line (no stat cards, no clutter). */}
+        <p data-reveal className="mt-10 border-y border-white/10 py-4 text-sm tracking-wide text-neutral-400">
+          <span className="font-semibold text-neutral-100">1.5+</span> years&nbsp;&nbsp;·&nbsp;&nbsp;
+          <span className="font-semibold text-neutral-100">7+</span> projects&nbsp;&nbsp;·&nbsp;&nbsp;
+          <span className="font-semibold text-neutral-100">20+</span> REST endpoints
+        </p>
+        {/* Text left, red portrait panel right bleeding off edge. */}
         {/* like reference About. Red/black duotone, no hover effect. */}
-        <div className="mt-14 grid items-start gap-12 text-[17px] leading-8 text-neutral-400 lg:grid-cols-12">
-          <div className="space-y-8 lg:col-span-7">
+        <div className="mt-16 grid items-start gap-14 lg:grid-cols-12">
+          <div className="max-w-[640px] space-y-7 text-[20px] leading-[1.7] text-neutral-400 lg:col-span-7">
           <p data-reveal>
             At Mehdi Technologies I was the{" "}
             <strong className="text-neutral-100">only full-stack developer</strong>, so every
@@ -884,58 +920,38 @@ export default function Home() {
             answers in under a second.
           </p>
           </div>
-          {/* Portrait column: INFO label, oval mask, badge. */}
+          {/* Portrait: red rectangle bleeding off the right edge. */}
           <div className="relative lg:col-span-5">
-            <p data-reveal className={microLabel + " mb-5 text-neutral-500"}>Info — Fahad Hussain</p>
-            <div className="about-portrait relative -mr-6 h-[480px] overflow-hidden rounded-[999px] md:-mr-16 md:h-[580px]">
-              {/* Photo: grayscale, sharp (no blur), scaled for parallax. */}
-              <img src={profile.photo} alt="Portrait of Fahad Hussain" className="h-[112%] w-full scale-110 object-cover grayscale contrast-125" />
-              {/* Red duotone wash over the photo (static blend). */}
-              <div className="absolute inset-0 bg-[#E30613] opacity-35 mix-blend-multiply" aria-hidden="true"></div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" aria-hidden="true"></div>
-              {/* Badge like reference version badge. */}
-              <span className="absolute bottom-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs font-bold uppercase tracking-widest text-black">
-                Open to work →
-              </span>
+            <a href="#contact" className={microLabel + " mb-5 inline-block text-neutral-500 transition-colors hover:text-white"}>
+              Info <span aria-hidden="true">→</span>
+            </a>
+            <div className="about-portrait relative -mr-5 h-[480px] overflow-hidden bg-[#E30613] md:-mr-10 md:h-[560px] lg:-mr-[calc(2.5rem)]">
+              {/* Photo: grayscale, sharp, red showing through blend. */}
+              <img src={profile.photo} alt="Portrait of Fahad Hussain" className="h-[112%] w-full scale-110 object-cover opacity-80 grayscale contrast-125 mix-blend-luminosity" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" aria-hidden="true"></div>
             </div>
           </div>
         </div>
-        {/* Strengths: hairline rows, number + title + text. */}
-        <div className="mt-16">
-          <p data-reveal className={microLabel + " text-neutral-500"}>What I bring to a team</p>
-          <div className="mt-6">
-            {strengths.map((item, index) => (
-              <div key={index} className={"grid gap-2 border-t py-6 md:grid-cols-12 md:gap-6 " + hairline}>
-                <span className="text-sm text-[#E30613] md:col-span-1">({index + 1})</span>
-                <h3 data-reveal className="text-xl font-semibold text-neutral-100 md:col-span-4">{item.title}</h3>
-                <p data-reveal className="leading-7 text-neutral-400 md:col-span-7">{item.text}</p>
-              </div>
-            ))}
-          </div>
+        {/* Strengths: one quiet hairline line each, no cards. */}
+        <div className="mt-20 max-w-[640px]">
+          {strengths.map((item, index) => (
+            <p key={index} data-reveal className={"border-t py-4 text-[17px] leading-7 text-neutral-400 " + hairline}>
+              <span className="font-semibold text-neutral-100">{item.title}</span>
+              {" — "}{item.text}
+            </p>
+          ))}
         </div>
       </section>
 
-      {/* Curve wrapper: red SVG threads behind Projects + Skills. */}
-      <div className="curve-wrap relative">
-        {/* Decorative red curve. Parallax via transform only. */}
-        <svg
-          className="red-curve pointer-events-none absolute left-0 top-0 z-0 h-full w-full opacity-70"
-          viewBox="0 0 1440 2200"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M -80 220 C 420 60, 980 420, 760 760 C 540 1100, 120 980, 300 1400 C 460 1760, 1080 1680, 1520 1980"
-            fill="none"
-            stroke="#E30613"
-            strokeWidth="1.5"
-          />
-        </svg>
-
+      <div className="relative">
         {/* ---------- PROJECTS ---------- */}
-        <section id="projects" className="relative z-10 px-5 py-20 md:px-10 md:py-32">
-          <SectionHeading index="02" label="Selected work" titleSans="My" titleSerif="projects" />
-          <p data-reveal className="mt-8 max-w-2xl text-lg leading-8 text-neutral-400">
+        <section id="projects" className="relative z-10 overflow-hidden px-5 py-20 md:px-10 md:py-32">
+          {/* Thick wavy red ribbon behind the list; exits top on scroll. */}
+          <svg className="projects-ribbon pointer-events-none absolute inset-0 z-0 h-full w-full" viewBox="0 0 1440 1600" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M -120 260 C 360 60, 760 520, 620 820 C 500 1080, 180 1040, 260 1360 C 320 1580, 760 1560, 1560 1420" fill="none" stroke="#E30613" strokeWidth="105" strokeLinecap="round" opacity="0.92" />
+          </svg>
+          <div className="relative z-10"><SectionHeading index="02" label="Selected work" titleSans="My" titleSerif="projects" /></div>
+          <p data-reveal className="relative z-10 mt-8 max-w-2xl text-lg leading-8 text-neutral-400">
             Real systems, real constraints — production AI, secure multi-portal
             platforms, and complete full-stack builds. Scroll the list; the
             preview follows.
@@ -943,7 +959,7 @@ export default function Home() {
 
           {/* Two columns: list left, sticky preview right. */}
           {/* On phone the preview comes first (order-first) and sticks. */}
-          <div className="mt-14 grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="relative z-10 mt-14 grid gap-10 lg:grid-cols-2 lg:gap-16">
             {/* LEFT: project title list. */}
             <div className="order-2 lg:order-1">
               {projects.map((item, index) => (
@@ -1035,73 +1051,43 @@ export default function Home() {
         </section>
 
 
-        {/* ---------- GALLERY: 3D CIRCULAR DRUM ---------- */}
-        {/* 8 cards on a tilted ring. Scroll rotates the drum; */}
-        {/* scroll up reverses it. Centre statement reveals, then fades. */}
-        {/* --orbit-z = ring radius (smaller on phone). */}
-        <section
-          id="motion"
-          className="orbit-section relative z-10 h-[100svh] min-h-[640px] overflow-hidden [--orbit-z:clamp(230px,62vw,300px)] md:[--orbit-z:clamp(340px,38vw,520px)]"
-        >
-          {/* Thick red entry band sweeping through at section start. */}
-          <div className="gallery-band pointer-events-none absolute inset-x-0 top-0 z-20 h-[16vh] bg-[#E30613]" aria-hidden="true"></div>
-          {/* Stage: perspective gives the 3D depth (front big, back small). */}
-          <div
-            className="orbit-stage absolute inset-0 flex items-center justify-center"
-            style={{ perspective: "1200px" }}
-          >
-            {/* Ring: preserve-3d keeps cards in real 3D space. */}
-            {/* Static tilt in style = reduced-motion/no-JS still looks right. */}
-            <div
-              className="orbit-ring relative h-0 w-0 will-change-transform"
-              style={{ transform: "rotateX(62deg) rotateY(-18deg)", transformStyle: "preserve-3d" }}
-              aria-label="Projects in circular motion"
-            >
-              {galleryPanels.map((item, index) => {
-                // Angle for this card: full circle 360 / 8 cards = 45deg each.
-                const angle = index * 45;
-                const external = item.url.startsWith("http");
-                return (
-                  // Card placed on the ring: turn to its angle, push out
-                  // by radius. Rigid card, backface visible (mirrored at back).
-                  <a
-                    key={index}
-                    href={item.url}
-                    target={external ? "_blank" : undefined}
-                    rel={external ? "noopener" : undefined}
-                    className={
-                      "absolute left-1/2 top-1/2 block h-[170px] w-[250px] rounded-2xl border border-white/10 bg-gradient-to-br p-5 shadow-2xl md:h-[210px] md:w-[320px] md:rounded-[24px] md:p-6 " +
-                      item.panel
-                    }
-                    style={{
-                      transform:
-                        "translate(-50%, -50%) rotateY(" + angle + "deg) translateZ(var(--orbit-z))",
-                      backfaceVisibility: "visible",
-                    }}
-                  >
-                    {/* Mock-UI bars inside the illustrated panel. */}
-                    <span className="flex gap-1.5" aria-hidden="true">
-                      <span className="h-2 w-2 rounded-full bg-white/25"></span>
-                      <span className="h-2 w-2 rounded-full bg-white/15"></span>
-                      <span className="h-2 w-2 rounded-full bg-[#E30613]"></span>
-                    </span>
-                    <span className="mt-5 block font-serif text-2xl italic leading-tight text-neutral-100 md:text-3xl">
-                      {item.title}
-                    </span>
-                    <span className="mt-2 block text-xs leading-5 text-neutral-500">{item.tech}</span>
-                    <span className="mt-4 block h-1.5 w-16 rounded-full bg-white/15" aria-hidden="true"></span>
-                    <span className="mt-2 block h-1.5 w-10 rounded-full bg-white/10" aria-hidden="true"></span>
-                  </a>
-                );
-              })}
-            </div>
+        {/* ---------- GALLERY: ELLIPTICAL ORBIT ---------- */}
+        {/* 8 landscape image cards (no text) travel on a wide ellipse */}
+        {/* around the centre statement. Scroll down turns the ring, */}
+        {/* scroll up reverses it exactly. Positions: renderOrbit(). */}
+        <section id="motion" className="orbit-section relative z-10 h-[100svh] min-h-[640px] overflow-hidden">
+          {/* Stage: cards are centred, GSAP places each on the ellipse. */}
+          <div className="orbit-stage absolute inset-0">
+            {galleryPanels.map((item, index) => {
+              const external = item.url.startsWith("http");
+              return (
+                // Image card: full-bleed visual, rounded 10px, no text.
+                <a
+                  key={index}
+                  href={item.url}
+                  target={external ? "_blank" : undefined}
+                  rel={external ? "noopener" : undefined}
+                  aria-label={item.label}
+                  className={"orbit-card absolute left-1/2 top-1/2 block aspect-[4/3] w-[270px] overflow-hidden rounded-[10px] bg-gradient-to-br shadow-2xl will-change-transform md:w-[440px] " + item.panel}
+                >
+                  {/* Mock-UI shapes only: window bar, sidebar, chart. */}
+                  <span className="absolute inset-x-0 top-0 block h-[11%] bg-white/[0.07]" aria-hidden="true"></span>
+                  <span className="absolute bottom-0 left-0 top-[11%] block w-[22%] bg-black/25" aria-hidden="true"></span>
+                  <span className="absolute left-[30%] top-[24%] block h-[9%] w-[46%] rounded-full bg-white/25" aria-hidden="true"></span>
+                  <span className="absolute left-[30%] top-[40%] block h-[6%] w-[34%] rounded-full bg-white/15" aria-hidden="true"></span>
+                  <span className="absolute bottom-[14%] left-[30%] flex h-[30%] items-end gap-[6%]" aria-hidden="true">
+                    {[38, 62, 45, 82, 58, 96].map((h, i) => (
+                      <span key={i} className={"block w-3 rounded-t-sm md:w-5 " + (i === 3 ? "bg-[#E30613]" : "bg-white/25")} style={{ height: h + "%" }}></span>
+                    ))}
+                  </span>
+                  <span className="absolute right-[8%] top-[22%] block h-14 w-14 rounded-full border-[10px] border-white/20 md:h-20 md:w-20" aria-hidden="true"></span>
+                </a>
+              );
+            })}
           </div>
-          {/* Centre statement: different text, word reveal, then fades. */}
-          <div className="orbit-centre pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center">
-            <p className={microLabel + " text-neutral-500"}>
-              <span className="text-[#E30613]">●</span>&nbsp;&nbsp;In motion
-            </p>
-            <p className="mt-4 max-w-[70vw] text-2xl font-medium leading-[1.2] tracking-[-0.01em] text-neutral-100 md:max-w-md md:text-5xl">
+          {/* Centre statement: dead centre, word reveal, then fades. */}
+          <div className="orbit-centre pointer-events-none absolute inset-0 z-[60] flex items-center justify-center px-5 text-center">
+            <p className="max-w-[620px] text-[30px] font-semibold leading-[1.18] tracking-[-0.01em] text-white md:text-[46px]">
               {["Good", "work", "keeps", "turning", "—", "every", "project", "teaches", "the", "next", "one."].map((word, i) => (
                 <span key={i} className={"orbit-word inline-block " + (word === "turning" || word === "next" ? "font-serif italic font-normal" : "")}>
                   {word}&nbsp;
