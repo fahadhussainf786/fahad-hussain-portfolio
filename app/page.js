@@ -45,15 +45,15 @@ const profile = {
 };
 
 // Three big proof cards shown under the hero (like clean stat cards).
-// Only true numbers: 1.5+ years, 5+ production apps, ~65% faster search.
-// The 10,000+ vectors and 20+ endpoints proof stays in About/Projects below.
+// Only true numbers: 1.5+ years, 7+ projects, 20+ REST API endpoints.
+// The ~65% RAG result stays in About/Projects below, where it belongs.
 const highlights = [
   // Card 1: experience. number = big text, label = uppercase title, sub = small grey line.
   { number: "1.5+", label: "Years of Experience", sub: "Full-stack development" },
-  // Card 2: production web applications built and maintained at Mehdi Technologies.
-  { number: "5+", label: "Web Applications", sub: "Built and maintained in production" },
-  // Card 3: RAG chatbot result, with the under-1-second answer time in the sub line.
-  { number: "~65%", label: "Faster Document Search", sub: "Production RAG chatbot, answers under 1 second" },
+  // Card 2: projects completed, built end to end (frontend to database).
+  { number: "7+", label: "Projects Completed", sub: "Web applications built end to end" },
+  // Card 3: backend proof that fits all projects, not just one project.
+  { number: "20+", label: "REST API Endpoints", sub: "Secure backend systems with JWT and role-based access" },
 ];
 
 // "What I bring to a team" list in the About section.

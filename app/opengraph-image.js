@@ -47,9 +47,9 @@ export default function OpenGraphImage() {
         <div style={{ fontSize: 44, color: "#0f2040", marginTop: 16 }}>
           Software Engineer | Full-Stack Developer
         </div>
-        {/* One proof line: real production result from the portfolio. */}
+        {/* One proof line: same three numbers as the metric cards. */}
         <div style={{ fontSize: 30, color: "#475569", marginTop: 32 }}>
-          Production AI/RAG with 10,000+ FAISS vectors · Answers in under 1 second
+          1.5+ years · 7+ projects · 20+ REST endpoints
         </div>
       </div>
     ),
