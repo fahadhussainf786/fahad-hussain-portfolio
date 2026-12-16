@@ -9,6 +9,20 @@
 /* Load Tailwind's utility classes: bg-navy, text-xl, flex, p-4, and so on. */
 @tailwind utilities;
 
+/* Page base: clean white background and comfortable reading text. */
+body {
+  /* White background keeps the page light and easy on the eyes. */
+  background: #ffffff;
+  /* Soft dark-grey body text (not pure black) is easier to read. */
+  color: #334155;
+  /* Clip any sideways overflow so phones never scroll left-right. */
+  overflow-x: clip;
+  /* Slightly taller line spacing makes paragraphs calmer to read. */
+  line-height: 1.7;
+  /* Smooth, clean text rendering on all screens. */
+  -webkit-font-smoothing: antialiased;
+}
+
 /* Make anchor links (like #projects) scroll smoothly instead of jumping. */
 html {
   /* "smooth" animates the scroll. This replaces the old Lenis library. */
