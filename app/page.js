@@ -5,7 +5,7 @@
 // Dark editorial style: near-black, off-white, one red accent.
 // PERFORMANCE RULES (so it never lags):
 // - Animations move ONLY transform + opacity (GPU-friendly).
-// - No WebGL, no canvas, no scrubbed blur/filter effects.
+// - No WebGL, no scrubbed blur. One low-res aurora canvas, paused off-screen.
 // - Native scrolling (no smooth-scroll library fighting the device).
 // - Content is visible without JavaScript; GSAP only adds motion.
 // - Reduced-motion setting disables pins and the preloader.
@@ -80,6 +80,7 @@ const jobs = [
     when: "Nov 2025 — May 2026",
     role: "Full-Stack Developer",
     where: "Mehdi Technologies · Islamabad",
+    panel: "from-[#2a0505] via-[#16060a] to-black",
     points: [
       "Sole full-stack developer, owning production features end to end — frontend, backend APIs, and database.",
       "Developed and maintained 5+ web applications using React, Next.js, Node.js, Express.js, and FastAPI.",
@@ -90,6 +91,7 @@ const jobs = [
     when: "Dec 2023 — May 2024",
     role: "Intern",
     where: "Code Alpha",
+    panel: "from-[#07131a] via-[#050a12] to-black",
     points: [
       "Built a Python/FastAPI Shopify store scraper, applying clean code principles and software development best practices.",
       "Collaborated through production-style code reviews and delivery timelines.",
@@ -99,6 +101,7 @@ const jobs = [
     when: "Mar 2022 — Jun 2023",
     role: "Independent Full-Stack Development",
     where: "Independent",
+    panel: "from-[#12071f] via-[#0a0614] to-black",
     points: [
       "Designed and built full-stack web applications across frontend, backend APIs, and databases.",
       "Built the foundation in React, Node.js, and Python that later production work stands on.",
@@ -165,6 +168,20 @@ const projects = [
   },
 ];
 
+
+// Gallery floating panels: reuse project titles, varied position/scale/tilt.
+// left/top = position in the stage. w = width. r = rotation degrees.
+const galleryPanels = [
+  { title: "RAG AI Chatbot", kind: "Production AI", panel: projects[0].panel, left: "4%", top: "58%", w: "300px", r: -4 },
+  { title: "Multi-Portal App", kind: "JWT · RBAC · PostgreSQL", panel: projects[1].panel, left: "68%", top: "62%", w: "280px", r: 3 },
+  { title: "WorkSphere", kind: "Next.js · React", panel: projects[2].panel, left: "12%", top: "78%", w: "240px", r: 2 },
+  { title: "Service Booking", kind: "Express · MongoDB", panel: projects[3].panel, left: "76%", top: "82%", w: "260px", r: -3 },
+  { title: "Shopify Scraper", kind: "Python · FastAPI", panel: projects[4].panel, left: "38%", top: "88%", w: "230px", r: 4 },
+  { title: "20+ REST Endpoints", kind: "Secure backend systems", panel: projects[1].panel, left: "58%", top: "48%", w: "220px", r: -2 },
+  { title: "10,000+ Vectors", kind: "FAISS · Embeddings", panel: projects[0].panel, left: "24%", top: "44%", w: "210px", r: 3 },
+  { title: "7+ Projects", kind: "Built end to end", panel: projects[2].panel, left: "84%", top: "40%", w: "200px", r: -4 },
+];
+
 // Small shared class strings (keeps JSX below shorter and consistent).
 const microLabel = "text-[11px] font-semibold uppercase tracking-[0.22em]";
 const hairline = "border-white/[0.14]";
@@ -207,6 +224,14 @@ function RollLink({ href, text, className = "", external = false }) {
   );
 }
 
+
+// Chars: splits a word into letter spans for stagger/masked-rise animation.
+function Chars({ text, className = "" }) {
+  return text.split("").map((letter, i) => (
+    <span key={i} className={"inline-block " + className}>{letter}</span>
+  ));
+}
+
 // SectionHeading: micro label with red index + huge mixed-type title.
 // titleSans = sans part, titleSerif = italic serif part.
 function SectionHeading({ index, label, titleSans, titleSerif }) {
@@ -242,6 +267,14 @@ export default function Home() {
   const previewRef = useRef(null);
   // quickTo functions for smooth cursor following (set in useEffect).
   const cursorMove = useRef(null);
+  // hoverJob = experience row under mouse (for thumbnail follower).
+  const [hoverJob, setHoverJob] = useState(null);
+  // thumbRef = experience thumbnail card following the cursor.
+  const thumbRef = useRef(null);
+  // thumbMove = quickTo movers for that thumbnail.
+  const thumbMove = useRef(null);
+  // auroraRef = hero red aurora canvas element.
+  const auroraRef = useRef(null);
 
   // The project object currently shown in the preview.
   const project = projects[activeProject];
@@ -261,12 +294,25 @@ export default function Home() {
 
     // gsap.context collects animations so cleanup can undo them all.
     const ctx = gsap.context(() => {
-      // ---- HERO INTRO (after the preloader wipe) ----
-      // Corner labels + name fade/rise in with a small stagger.
-      gsap.from(".gs-hero-in", {
-        opacity: 0, y: 26, duration: 0.9, ease: "power3.out",
-        stagger: 0.08, delay: 0.55,
-      });
+      // ---- PRELOADER MORPH + HERO INTRO (~2s total) ----
+      // Hero letters start hidden below their mask (JS-set, no-JS safe).
+      gsap.set(".hero-char", { yPercent: 115 });
+      gsap.set(".hero-corner", { opacity: 0, y: 18 });
+      // One timeline: preloader name rises, spreads to the edges,
+      // curtain wipes, then hero letters rise into place.
+      const intro = gsap.timeline();
+      // Preloader letters masked-rise with stagger.
+      intro.from(".pre-char", { yPercent: 115, duration: 0.7, ease: "power3.out", stagger: 0.035 }, 0);
+      // Small lockup words travel apart + grow (morph toward hero lockup).
+      intro.to(".pre-word-left", { x: "-32vw", scale: 2.2, duration: 0.8, ease: "power3.inOut" }, 0.75);
+      intro.to(".pre-word-right", { x: "32vw", scale: 2.2, duration: 0.8, ease: "power3.inOut" }, 0.75);
+      // Curtain wipes up (clip-path), revealing the red aurora hero.
+      intro.to(".preloader", { clipPath: "inset(0 0 100% 0)", duration: 0.8, ease: "power4.inOut" }, 1.05);
+      intro.set(".preloader", { display: "none" });
+      // Hero letters masked-rise, left word then serif word.
+      intro.to(".hero-char", { yPercent: 0, duration: 0.9, ease: "power3.out", stagger: 0.04 }, 1.25);
+      // Corner manifesto + bottom bar fade in last.
+      intro.to(".hero-corner", { opacity: 1, y: 0, duration: 0.7, ease: "power3.out", stagger: 0.1 }, 1.55);
 
       // ---- PINNED HERO SCRUB (desktop only) ----
       // mm.add runs this only on screens 768px and wider.
@@ -278,7 +324,7 @@ export default function Home() {
           scrollTrigger: {
             trigger: ".hero-section", // Watch the hero section.
             start: "top top",         // Start when hero top hits screen top.
-            end: "+=150%",            // Scroll distance = 150% of screen height.
+            end: "+=260%",            // Long pin like reference (250-300vh).
             scrub: 0.6,               // 0.6s smoothing = buttery, no lag.
             pin: true,                // Pin hero in place while scrubbing.
             anticipatePin: 1,         // Avoids a small jump when pin starts.
@@ -287,12 +333,16 @@ export default function Home() {
         // Corner text + bottom bar fade away first.
         tl.to(".hero-corner", { opacity: 0, y: -20, duration: 0.25, ease: "none" }, 0);
         // Name words split apart and grow, cropping at screen edges.
-        tl.to(".hero-word-left", { xPercent: -55, scale: 1.4, duration: 1, ease: "none" }, 0);
-        tl.to(".hero-word-right", { xPercent: 55, scale: 1.4, duration: 1, ease: "none" }, 0);
+        tl.to(".hero-word-left", { xPercent: -72, scale: 1.25, opacity: 0.6, duration: 1, ease: "none" }, 0);
+        tl.to(".hero-word-right", { xPercent: 72, scale: 1.25, opacity: 0.6, duration: 1, ease: "none" }, 0);
         // Center photo panel grows from small pill to large panel.
+        // Panel starts as tiny thumbnail in the word gap, grows full-bleed.
         tl.fromTo(".hero-media",
-          { scale: 0.3 },
-          { scale: 1, duration: 1, ease: "none" }, 0);
+          { scale: 0.055, xPercent: -50, yPercent: -50 },
+          { scale: 1, xPercent: -50, yPercent: -50, duration: 1, ease: "none" }, 0);
+        // Aurora fades as panel takes over, then panel fades into About.
+        tl.to(".hero-aurora", { opacity: 0.25, duration: 1, ease: "none" }, 0);
+        tl.to(".hero-media", { opacity: 0.35, duration: 0.18, ease: "none" }, 0.85);
         // Photo inside settles from slight zoom to normal.
         tl.fromTo(".hero-media img",
           { scale: 1.25 },
@@ -304,9 +354,10 @@ export default function Home() {
       // ---- HERO ON PHONE: no pin (keeps touch scroll fast) ----
       mm.add("(max-width: 767px)", () => {
         // Simple gentle rise of the media panel when it appears.
-        gsap.from(".hero-media", {
-          opacity: 0, y: 40, scale: 0.94, duration: 0.9, ease: "power3.out",
-          scrollTrigger: { trigger: ".hero-media", start: "top 92%" },
+        gsap.set(".hero-media", { scale: 0.32, xPercent: -50, yPercent: -50 });
+        gsap.to(".hero-media", {
+          scale: 0.62, xPercent: -50, yPercent: -50, ease: "none",
+          scrollTrigger: { trigger: ".hero-section", start: "top top", end: "bottom top", scrub: 0.6 },
         });
         // Final line is just visible on phone (no scrub needed).
         gsap.set(".hero-final-line", { opacity: 1 });
@@ -367,6 +418,37 @@ export default function Home() {
         scrollTrigger: { trigger: ".gs-job", start: "top 90%" },
       });
 
+
+      // ---- GALLERY FLIGHT: pinned stage, panels fly past (desktop) ----
+      mm.add("(min-width: 768px)", () => {
+        const gtl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".gallery-stage", start: "top top", end: "+=200%",
+            scrub: 0.6, pin: true, anticipatePin: 1,
+          },
+        });
+        // Each panel rises at its own speed = depth/parallax flight.
+        gsap.utils.toArray(".gallery-panel").forEach((panel, i) => {
+          gtl.fromTo(panel,
+            { y: "55vh", scale: 0.85 },
+            { y: "-75vh", scale: 1.05, ease: "none", duration: 1 }, i * 0.06);
+        });
+        // Centered statement words brighten through the flight.
+        gtl.fromTo(".gallery-word",
+          { opacity: 0.15, y: 10 },
+          { opacity: 1, y: 0, ease: "none", stagger: 0.08, duration: 0.6 }, 0.15);
+      });
+      // Phone: no pin, panels drift up gently with scroll.
+      mm.add("(max-width: 767px)", () => {
+        gsap.utils.toArray(".gallery-panel").forEach((panel, i) => {
+          gsap.fromTo(panel, { y: 60 }, {
+            y: -60 - i * 8, ease: "none",
+            scrollTrigger: { trigger: ".gallery-stage", start: "top bottom", end: "bottom top", scrub: 0.6 },
+          });
+        });
+        gsap.set(".gallery-word", { opacity: 1 });
+      });
+
       // ---- FOOTER NAME: rises slightly as footer appears ----
       gsap.from(".footer-name", {
         yPercent: 24, opacity: 0.4, duration: 1, ease: "power3.out",
@@ -382,6 +464,15 @@ export default function Home() {
       cursorMove.current = {
         x: gsap.quickTo(cursorRef.current, "x", { duration: 0.35, ease: "power3.out" }),
         y: gsap.quickTo(cursorRef.current, "y", { duration: 0.35, ease: "power3.out" }),
+      };
+    }
+
+    // Experience thumbnail follower (same quickTo lerp as cursor pill).
+    if (thumbRef.current) {
+      gsap.set(thumbRef.current, { xPercent: -50, yPercent: -115 });
+      thumbMove.current = {
+        x: gsap.quickTo(thumbRef.current, "x", { duration: 0.45, ease: "power3.out" }),
+        y: gsap.quickTo(thumbRef.current, "y", { duration: 0.45, ease: "power3.out" }),
       };
     }
 
@@ -419,6 +510,110 @@ export default function Home() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+
+  // ----------------------------------------------------------
+  // RED AURORA CANVAS (hero background, mouse-velocity stirred)
+  // ----------------------------------------------------------
+  // Low-resolution canvas (quarter size, CSS stretches it + soft
+  // gradients hide pixels) = cheap. 3 red blobs drift on sine
+  // waves by themselves. Mouse SPEED (velocity) stirs/stretches
+  // them; the stir decays slowly (lerp), so trails relax over
+  // seconds. The name itself never moves with the mouse.
+  useEffect(() => {
+    const canvas = auroraRef.current;
+    if (!canvas) return;
+    const ctx2d = canvas.getContext("2d");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;           // animation frame id (to stop later)
+    let running = true;    // paused when hero is off-screen
+    let stirX = 0, stirY = 0;       // current stir amount (decays)
+    let lastX = null, lastY = null; // last mouse position (for velocity)
+    // Size canvas at 1/4 resolution, DPR capped at 1 (performance).
+    function resize() {
+      canvas.width = Math.max(2, Math.floor(window.innerWidth / 4));
+      canvas.height = Math.max(2, Math.floor(window.innerHeight / 4));
+    }
+    resize();
+    window.addEventListener("resize", resize);
+    // Mouse move: velocity = movement since last event.
+    function onMouse(event) {
+      if (lastX !== null) {
+        // Add velocity to stir (clamped so fast flicks stay smooth).
+        stirX += Math.max(-14, Math.min(14, (event.clientX - lastX) * 0.08));
+        stirY += Math.max(-10, Math.min(10, (event.clientY - lastY) * 0.08));
+      }
+      lastX = event.clientX; lastY = event.clientY;
+    }
+    window.addEventListener("mousemove", onMouse, { passive: true });
+    // Pause drawing when hero leaves the screen (saves battery/GPU).
+    const observer = new IntersectionObserver(
+      (entries) => { running = entries[0].isIntersecting; },
+      { threshold: 0.02 }
+    );
+    observer.observe(canvas);
+    // Blob definitions: base position, size, color, drift speed.
+    const blobs = [
+      { x: 0.30, y: 0.42, r: 0.62, color: "227,6,19", speed: 0.00021, phase: 0 },
+      { x: 0.72, y: 0.30, r: 0.52, color: "180,0,32", speed: 0.00016, phase: 2.1 },
+      { x: 0.55, y: 0.78, r: 0.58, color: "255,45,45", speed: 0.00026, phase: 4.2 },
+    ];
+    // Draw one frame. time = milliseconds since page load.
+    function draw(time) {
+      const w = canvas.width, h = canvas.height;
+      // Near-black base.
+      ctx2d.fillStyle = "#050505";
+      ctx2d.fillRect(0, 0, w, h);
+      // Additive blending makes overlapping reds glow like aurora.
+      ctx2d.globalCompositeOperation = "lighter";
+      blobs.forEach((blob, i) => {
+        // Autonomous sine drift (each blob different phase/speed).
+        const driftX = Math.sin(time * blob.speed + blob.phase) * w * 0.13;
+        const driftY = Math.cos(time * blob.speed * 1.3 + blob.phase) * h * 0.11;
+        // Stir offset: blobs react at different strengths (depth).
+        const cx = blob.x * w + driftX + stirX * (i + 1) * 0.9;
+        const cy = blob.y * h + driftY + stirY * (i + 1) * 0.7;
+        // Stretch: stir widens blobs horizontally like smeared light.
+        const radius = blob.r * Math.max(w, h) * (1 + Math.min(0.35, Math.abs(stirX) * 0.012));
+        const grad = ctx2d.createRadialGradient(cx, cy, 0, cx, cy, radius);
+        grad.addColorStop(0, "rgba(" + blob.color + ",0.85)");
+        grad.addColorStop(0.55, "rgba(" + blob.color + ",0.32)");
+        grad.addColorStop(1, "rgba(" + blob.color + ",0)");
+        ctx2d.fillStyle = grad;
+        ctx2d.beginPath();
+        // Ellipse wider than tall = aurora sheet feel.
+        ctx2d.ellipse(cx, cy, radius * 1.25, radius * 0.72, 0.3, 0, Math.PI * 2);
+        ctx2d.fill();
+      });
+      ctx2d.globalCompositeOperation = "source-over";
+      // Stir decays toward 0 (lerp) = trails relax over ~seconds.
+      stirX *= 0.94; stirY *= 0.94;
+    }
+    if (reduced) {
+      // Reduced motion: one static aurora frame, no loop.
+      draw(1200);
+    } else {
+      // Animation loop, only draws while hero is visible.
+      const loop = (time) => { if (running) draw(time); raf = requestAnimationFrame(loop); };
+      raf = requestAnimationFrame(loop);
+    }
+    // Cleanup listeners/observer/loop on unmount.
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("mousemove", onMouse);
+    };
+  }, []);
+
+  // Experience thumbnail follows mouse (desktop hover only).
+  function handleJobMouse(event) {
+    if (!window.matchMedia("(hover: hover)").matches) return;
+    if (thumbMove.current) {
+      thumbMove.current.x(event.clientX);
+      thumbMove.current.y(event.clientY);
+    }
+  }
+
   // Mouse move over the project preview: move the VIEW PROJECT pill.
   function handlePreviewMouse(event) {
     // Only on devices with a real mouse (hover) — skip touch.
@@ -452,10 +647,16 @@ export default function Home() {
       {/* ---------- PRELOADER (CSS-only wipe, never blocks content) ---------- */}
       {/* Fixed black layer. CSS animation wipes it up after a short hold. */}
       {/* If JS fails it still wipes (pure CSS). Reduced-motion hides it. */}
-      <div className="preloader fixed inset-0 z-[60] flex items-center justify-center bg-[#050505]" aria-hidden="true">
-        <p className="text-3xl text-neutral-100">
-          Fahad <span className="font-serif italic">Hussain</span>
-          <span className="text-neutral-500">.</span>
+      <div className="preloader fixed inset-0 z-[60] flex items-center justify-center overflow-hidden bg-[#050505]" aria-hidden="true">
+        {/* Small lockup: words spread to edges + grow, morphing into hero. */}
+        <p className="flex items-baseline gap-3 whitespace-nowrap text-4xl text-neutral-100">
+          <span className="pre-word-left inline-block overflow-hidden pb-1">
+            <Chars text="Fahad" className="pre-char" />
+          </span>
+          <span className="pre-word-right inline-block overflow-hidden pb-1 font-serif italic">
+            <Chars text="Hussain" className="pre-char" />
+            <span className="pre-char inline-block text-[#E30613]">.</span>
+          </span>
         </p>
       </div>
 
@@ -492,62 +693,59 @@ export default function Home() {
       </div>
 
       {/* ---------- HERO ---------- */}
-      {/* Pinned on desktop by GSAP. overflow-hidden crops the huge name. */}
-      <section id="top" className="hero-section relative flex min-h-screen flex-col overflow-hidden px-5 pt-24 md:px-10">
-        {/* Top-left corner manifesto (fades out during pin scrub). */}
-        <div className="hero-corner gs-hero-in max-w-xs">
-          <p className={microLabel + " text-[#E30613]"}>Software Engineer</p>
-          <p className="mt-3 text-sm leading-6 text-neutral-400">
-            I build complete web products — frontend interfaces, backend APIs,
-            databases, and authentication — and ship them to production.
+      {/* Full-screen red aurora + huge name low on screen, like reference. */}
+      {/* Name uses mix-blend-difference: white over red shifts cyan/white. */}
+      <section id="top" className="hero-section relative h-screen min-h-[620px] overflow-hidden">
+        {/* Aurora canvas: low-res, CSS stretches it full-screen. */}
+        <canvas ref={auroraRef} className="hero-aurora absolute inset-0 h-full w-full" aria-hidden="true" />
+        {/* Soft dark vignette at bottom so bottom bar stays readable. */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 to-transparent" aria-hidden="true"></div>
+
+        {/* Top-left manifesto (fades out during pin scrub). */}
+        <div className="hero-corner absolute left-5 top-24 z-20 max-w-xs text-white mix-blend-difference md:left-10">
+          <p className={microLabel}>Software Engineer</p>
+          <p className="mt-3 text-sm leading-6 text-neutral-300">
+            I build <span className="font-serif italic text-base">complete</span> web products —
+            frontend, backend APIs, databases — and <span className="font-serif italic text-base">ship</span> them
+            to production.
           </p>
-          <p className={"mt-4 text-neutral-500 " + microLabel}>{profile.skillsLine}</p>
+          <p className={"mt-4 text-neutral-400 " + microLabel}>{profile.skillsLine}</p>
         </div>
 
-        {/* Center stage: media panel behind, huge name in front. */}
-        <div className="relative flex flex-1 items-center justify-center py-16">
-          {/* Media panel: pill/oval mask, grayscale photo, scales on scrub. */}
-          <div className="hero-media relative aspect-[16/10] w-[min(88vw,860px)] overflow-hidden rounded-[999px]">
-            {/* Photo fills the panel. grayscale = black & white (static, cheap). */}
-            <img
-              src={profile.photo}
-              alt="Portrait of Fahad Hussain"
-              className="h-full w-full object-cover grayscale"
-            />
-            {/* Dark overlay so white text over it stays readable. */}
-            <div className="absolute inset-0 bg-black/35"></div>
-            {/* Final line over media (fades in at end of pin scrub). */}
-            <p className="hero-final-line absolute inset-0 flex items-center justify-center px-8 text-center font-serif text-3xl italic text-white md:text-5xl">
-              I build complete web products.
-            </p>
-          </div>
-
-          {/* "+" corner marks around the panel (decorative). */}
-          <span className="absolute left-[6%] top-[12%] text-neutral-500" aria-hidden="true">+</span>
-          <span className="absolute right-[6%] top-[12%] text-neutral-500" aria-hidden="true">+</span>
-          <span className="absolute bottom-[12%] left-[6%] text-neutral-500" aria-hidden="true">+</span>
-          <span className="absolute bottom-[12%] right-[6%] text-neutral-500" aria-hidden="true">+</span>
-
-          {/* Huge name: sans "Fahad" + italic serif "Hussain" + grey dot. */}
-          {/* Words split apart during the pin scrub. pointer-events-none so */}
-          {/* it never blocks clicks. whitespace-nowrap keeps one line. */}
-          <h1 className="gs-hero-in pointer-events-none absolute z-10 whitespace-nowrap text-[13.5vw] font-medium leading-none tracking-[-0.03em] text-neutral-100">
-            <span className="hero-word-left inline-block">Fahad</span>{" "}
-            <span className="hero-word-right inline-block font-serif italic font-normal tracking-normal">
-              Hussain<span className="text-neutral-500">.</span>
-            </span>
-          </h1>
+        {/* Photo panel: starts tiny in word gap, scales full-bleed on pin. */}
+        {/* Sized 100vw/100vh, GSAP scale does the growing (transform only). */}
+        <div className="hero-media absolute left-1/2 top-1/2 z-10 h-screen w-screen overflow-hidden rounded-[999px]">
+          <img src={profile.photo} alt="Portrait of Fahad Hussain" className="h-full w-full object-cover grayscale" />
+          <div className="absolute inset-0 bg-black/35"></div>
+          <p className="hero-final-line absolute inset-0 flex items-center justify-center px-8 text-center font-serif text-3xl italic text-white md:text-5xl">
+            I build complete web products.
+          </p>
         </div>
+        {/* "+" registration marks. */}
+        <span className="absolute left-[6%] top-[18%] z-20 text-white mix-blend-difference" aria-hidden="true">+</span>
+        <span className="absolute right-[6%] top-[18%] z-20 text-white mix-blend-difference" aria-hidden="true">+</span>
 
-        {/* Bottom hairline bar: title left, socials right (fades on scrub). */}
-        <div className={"hero-corner gs-hero-in flex flex-wrap items-center justify-between gap-4 border-t py-5 " + hairline}>
-          <p className={microLabel + " text-neutral-400"}>{profile.title}</p>
-          <div className={"flex gap-8 text-neutral-300 " + microLabel}>
+        {/* HUGE NAME: ~17vw, shared baseline low (~80% height), edges at */}
+        {/* 4vw / 96vw, big center gap. Difference blend over aurora. */}
+        <h1 className="pointer-events-none absolute inset-x-[4vw] bottom-[15vh] z-20 flex items-baseline justify-between whitespace-nowrap text-[17vw] font-medium leading-[0.85] tracking-[-0.04em] text-white mix-blend-difference">
+          <span className="hero-word-left inline-block overflow-hidden pb-[0.08em]">
+            <Chars text="Fahad" className="hero-char" />
+          </span>
+          <span className="hero-word-right inline-block overflow-hidden pb-[0.08em] font-serif italic font-normal tracking-[-0.02em]">
+            <Chars text="Hussain" className="hero-char" />
+            <span className="hero-char inline-block">.</span>
+          </span>
+        </h1>
+
+        {/* Bottom hairline bar ~86% height: title left, bold links right. */}
+        <div className="hero-corner absolute inset-x-5 bottom-6 z-20 flex flex-wrap items-center justify-between gap-4 border-t border-white/25 pt-5 text-white mix-blend-difference md:inset-x-10">
+          <p className={microLabel + " font-bold"}>{profile.title}</p>
+          <div className={"flex gap-8 font-bold " + microLabel}>
             <RollLink href={profile.github} text="GitHub" external />
             <RollLink href={profile.linkedin} text="LinkedIn" external />
             <RollLink href={"mailto:" + profile.email} text="Email" />
           </div>
-          <p className={microLabel + " hidden text-neutral-500 md:block"}>Scroll to explore ↓</p>
+          <p className={microLabel + " hidden md:block"}>Scroll ↓</p>
         </div>
       </section>
 
@@ -732,6 +930,34 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ---------- GALLERY FLIGHT ---------- */}
+        {/* Pinned stage: floating panels fly past centered statement. */}
+        <section className="gallery-stage relative z-10 h-screen min-h-[620px] overflow-hidden">
+          {/* Centered statement, word reveal scrubbed through flight. */}
+          <p className="absolute left-1/2 top-1/2 z-20 w-[92vw] max-w-4xl -translate-x-1/2 -translate-y-1/2 text-center text-[28px] font-medium leading-[1.25] text-neutral-100 md:text-[44px]">
+            {["Selected", "work,", "in", "motion", "—", "production", "systems", "people", "actually", "use."].map((word, i) => (
+              <span key={i} className={"gallery-word inline-block " + (i === 3 || i === 5 ? "font-serif italic font-normal" : "")}>
+                {word}&nbsp;
+              </span>
+            ))}
+          </p>
+          <p className={"absolute left-5 top-24 z-20 text-neutral-500 md:left-10 " + microLabel}>
+            <span className="text-[#E30613]">(02.5)</span>&nbsp;&nbsp;Gallery
+          </p>
+          {/* Floating panels: absolute, varied scale/tilt, scrub flight. */}
+          {galleryPanels.map((panel, i) => (
+            <div
+              key={i}
+              className={"gallery-panel absolute z-10 flex aspect-[4/3] max-w-[62vw] flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-br p-5 " + panel.panel}
+              style={{ left: panel.left, top: panel.top, width: panel.w, transform: "rotate(" + panel.r + "deg)" }}
+              aria-hidden="true"
+            >
+              <p className={microLabel + " text-neutral-500"}>{panel.kind}</p>
+              <p className="font-serif text-2xl italic leading-tight text-neutral-100">{panel.title}</p>
+            </div>
+          ))}
+        </section>
+
         {/* ---------- SKILLS ---------- */}
         <section id="skills" className="relative z-10 px-5 py-20 md:px-10 md:py-32">
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
@@ -809,7 +1035,7 @@ export default function Home() {
         <div className="mt-14">
           {jobs.map((job, index) => (
             // Row inverts to white on hover (CSS sweep in globals.css).
-            <article key={index} className={"exp-row gs-job group relative border-t px-4 py-10 md:px-6 " + hairline}>
+            <article key={index} onMouseEnter={() => setHoverJob(index)} onMouseLeave={() => setHoverJob(null)} onMouseMove={handleJobMouse} className={"exp-row gs-job group relative border-t px-4 py-10 md:px-6 " + hairline}>
               {/* Content sits above the white sweep layer. */}
               <div className="relative z-10 grid gap-4 transition-colors duration-300 group-hover:text-black md:grid-cols-12 md:gap-6">
                 {/* Date column. */}
@@ -835,6 +1061,23 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+        {/* Cursor-following thumbnail card (desktop, lerped quickTo). */}
+        <div
+          ref={thumbRef}
+          className={"pointer-events-none fixed left-0 top-0 z-40 hidden h-[190px] w-[280px] overflow-hidden rounded-xl border border-white/15 shadow-2xl transition-opacity duration-200 lg:block " + (hoverJob === null ? "opacity-0" : "opacity-100")}
+          aria-hidden="true"
+        >
+          {hoverJob !== null && (
+            <div className={"flex h-full flex-col justify-between bg-gradient-to-br p-5 " + jobs[hoverJob].panel}>
+              <p className={microLabel + " text-neutral-400"}>{jobs[hoverJob].when}</p>
+              <div>
+                <p className="font-serif text-2xl italic text-neutral-100">{jobs[hoverJob].role}</p>
+                <p className="mt-1 text-sm text-neutral-400">{jobs[hoverJob].where}</p>
+              </div>
+            </div>
+          )}
+        </div>
 
       {/* ---------- EDUCATION ---------- */}
       <section id="education" className="px-5 py-20 md:px-10 md:py-32">
@@ -918,11 +1161,11 @@ export default function Home() {
         </div>
         {/* Huge cropped name: translate down so bottom is cut off. */}
         <p
-          className="footer-name mt-10 translate-y-[18%] whitespace-nowrap text-center text-[13.5vw] font-medium leading-none tracking-[-0.03em] text-neutral-100"
+          className="footer-name mt-10 translate-y-[18%] whitespace-nowrap text-center text-[16vw] font-medium leading-none tracking-[-0.04em] text-neutral-100"
           aria-hidden="true"
         >
           Fahad <span className="font-serif italic font-normal tracking-normal">Hussain</span>
-          <span className="text-neutral-500">.</span>
+          <span className="text-[#E30613]">.</span>
         </p>
       </footer>
     </div>

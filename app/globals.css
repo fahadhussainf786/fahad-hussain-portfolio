@@ -24,20 +24,18 @@ html {
 /* Black layer holds briefly, then wipes up with clip-path. */
 /* Pure CSS: works even if JavaScript fails, never blocks content. */
 @keyframes preloaderWipe {
-  /* Hold fully covering for the first part. */
-  0%, 45% {
-    clip-path: inset(0 0 0 0);
+  /* Fallback only: GSAP morph normally hides it at ~1.9s. */
+  /* If JS fails, this still clears it by 2.8s. */
+  0%, 82% {
     visibility: visible;
   }
-  /* Wipe up: bottom edge rises to the top. */
   100% {
-    clip-path: inset(0 0 100% 0);
     visibility: hidden;
+    opacity: 0;
   }
 }
 .preloader {
-  /* Total 1.15s. forwards = stay hidden after finishing. */
-  animation: preloaderWipe 1.15s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  animation: preloaderWipe 2.8s linear forwards;
   /* Clicks always pass through it. */
   pointer-events: none;
 }

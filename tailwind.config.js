@@ -26,9 +26,9 @@ module.exports = {
       // Our custom font family. Use it like: font-sans (this becomes the default below).
       fontFamily: {
         // System fonts: fast, no download needed, looks clean on every device.
-        sans: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "Arial", "sans-serif"],
         // Serif font: used only for big elegant headings.
-        serif: ["Georgia", "Times New Roman", "serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
       },
     },
   },
