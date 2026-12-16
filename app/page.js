@@ -65,106 +65,107 @@ const strengths = [
   { title: "Solid data layer", text: "PostgreSQL, MongoDB, and Supabase — modelled for the product, not just the prototype." },
 ];
 
-// Skills accordion categories. Only technologies Fahad really uses.
+// Skills accordion categories — same groups/order as the CV.
 const techGroups = [
-  { title: "Frontend", skills: ["React", "Next.js", "JavaScript", "Tailwind CSS", "HTML", "CSS", "Vite"] },
+  { title: "Frontend", skills: ["React", "Next.js", "JavaScript", "HTML", "CSS", "Tailwind CSS", "Vite"] },
   { title: "Backend", skills: ["Node.js", "Express.js", "Python", "FastAPI", "REST APIs"] },
   { title: "Databases", skills: ["PostgreSQL", "MongoDB", "Supabase", "SQL"] },
-  { title: "AI Engineering", skills: ["LangChain", "RAG", "FAISS", "LLMs", "Embeddings", "LLM Pipelines"] },
-  { title: "Tools & Auth", skills: ["Git", "GitHub", "GitHub Actions", "JWT", "RBAC", "Railway", "Vercel"] },
+  { title: "AI", skills: ["LangChain", "RAG pipelines", "FAISS", "LLM integration", "Embeddings", "Semantic search"] },
+  { title: "Tools & Auth", skills: ["Git", "GitHub", "GitHub Actions", "Postman", "JWT", "RBAC", "Railway", "Vercel"] },
 ];
 
-// Work experience, newest first.
+// Work experience, newest first — roles, dates and bullets
+// match the fixed CV exactly (CV wording wins).
 const jobs = [
   {
     when: "Nov 2025 — May 2026",
     role: "Full-Stack Developer",
-    where: "Mehdi Technologies · Islamabad",
+    where: "Mehdi Technologies, Islamabad",
     panel: "from-[#2a0505] via-[#16060a] to-black",
     points: [
-      "Sole full-stack developer, owning production features end to end — frontend, backend APIs, and database.",
-      "Developed and maintained 5+ web applications using React, Next.js, Node.js, Express.js, and FastAPI.",
-      "Built & deployed AI chatbots, including a production document chatbot with LangChain and FAISS (10,000+ vectors) that cut manual document search by about 65% with answers in under 1 second.",
+      "Developed and maintained 5+ web applications using React, Next.js, Node.js, Express.js, and FastAPI as the sole full-stack developer.",
+      "Managed cloud hosting and production deployments on Railway, automating build and release workflows with GitHub Actions CI/CD.",
+      "Owned project delivery end to end, gathering requirements and managing direct client communication through release and support.",
     ],
   },
   {
     when: "Dec 2023 — May 2024",
-    role: "Intern",
-    where: "Code Alpha",
+    role: "Software Developer Intern",
+    where: "Code Alpha, Remote",
     panel: "from-[#07131a] via-[#050a12] to-black",
     points: [
-      "Built a Python/FastAPI Shopify store scraper, applying clean code principles and software development best practices.",
-      "Collaborated through production-style code reviews and delivery timelines.",
+      "Built projects with HTML, CSS, JavaScript, React, Python, and PostgreSQL, applying clean code principles, reusable components, and software development best practices.",
+      "Collaborated with a remote team using Git and GitHub, participating in code reviews, debugging issues, and refining features based on feedback.",
     ],
   },
   {
     when: "Mar 2022 — Jun 2023",
     role: "Independent Full-Stack Development",
-    where: "Independent",
+    where: "",
     panel: "from-[#12071f] via-[#0a0614] to-black",
     points: [
-      "Designed and built full-stack web applications across frontend, backend APIs, and databases.",
-      "Built the foundation in React, Node.js, and Python that later production work stands on.",
+      "Designed and deployed full-stack web applications with React frontends, FastAPI backends, JWT-secured REST APIs, and SQL/MongoDB data persistence.",
     ],
   },
 ];
 
-// Projects. date = small label. panel = preview background classes.
+// Projects — same order, names and tech as the fixed CV.
+// date = small label. panel = preview background classes.
 const projects = [
   {
     title: "RAG AI Document Chatbot",
     kind: "Production · Mehdi Technologies",
     date: "2025 — 2026",
-    desc: "An AI assistant that answers questions from company documents — 10,000+ FAISS vectors, ~65% less manual search, answers in under 1 second.",
-    details: "Documents are split into 512-token chunks, embedded, and indexed in FAISS with 10,000+ vectors. LangChain connects retrieval and generation so every answer is grounded in the source material.",
-    tech: "Python · LangChain · RAG · FAISS · Embeddings · LLM pipelines",
+    desc: "Private document Q&A over PDFs and text files using semantic chunking, embeddings, and top-K similarity search; about 85% answer relevance in internal tests.",
+    details: "10,000+ FAISS vectors, about 65% less manual search, answers in under 1 second — in production at Mehdi Technologies.",
+    tech: "Python · React · FastAPI · LangChain · FAISS",
     url: "https://github.com/fahadhussainf786/Fullstack-Rag-AI-chatbot",
     linkLabel: "View on GitHub ↗",
     panel: "from-[#1a0505] via-[#12060a] to-black",
   },
   {
-    title: "Multi-Portal Application",
+    title: "Multi-Portal Blogs & Jobs Dashboard",
     kind: "Production · Mehdi Technologies",
     date: "2025 — 2026",
-    desc: "Multiple user portals from one backend — 20+ REST endpoints secured with JWT authentication and role-based access control.",
-    details: "One backend serving multiple portals, backed by a PostgreSQL data model designed around each portal's permissions, so every role sees exactly what it should — nothing more.",
-    tech: "React · FastAPI · PostgreSQL · REST APIs · JWT / RBAC",
+    desc: "Role-based admin dashboard with CRUD across blogs, jobs, applicants, and content, with input validation and optimized SQL queries.",
+    details: "20+ REST endpoints secured with JWT authentication and role-based access, consolidating admin operations into one system.",
+    tech: "React · FastAPI · PostgreSQL · Supabase · JWT/RBAC",
     url: "https://github.com/fahadhussainf786",
     linkLabel: "GitHub profile ↗",
     panel: "from-[#07131a] via-[#050a12] to-black",
   },
   {
-    title: "WorkSphere Team Workspace",
+    title: "WorkSphere — Visual Team Project Management Platform",
     kind: "Personal project",
     date: "Personal",
-    desc: "A visual team project management platform — shared workspaces, tasks, and progress in one place.",
-    details: "Teams create workspaces, break work into tasks, and track progress in one shared place. Built with Next.js, React, and Tailwind CSS.",
-    tech: "Next.js · React · Tailwind CSS · Workspaces · Task management",
+    desc: "Team workspace platform for organising workspaces, projects, and assigned tasks with visual progress tracking.",
+    details: "Teams create workspaces, break work into tasks, and track progress in one shared place.",
+    tech: "Next.js · React · Tailwind CSS",
     url: "https://github.com/fahadhussainf786/Worksphere-team-management-webapp",
     linkLabel: "View on GitHub ↗",
     panel: "from-[#12071f] via-[#0a0614] to-black",
   },
   {
-    title: "Service Booking System",
-    kind: "Personal project",
-    date: "Personal",
-    desc: "A complete booking platform — React/Vite frontend, Express and MongoDB backend, JWT auth, and a no-double-booking check.",
-    details: "The services and bookings API includes a no-double-booking check, so two customers can never claim the same slot — the rule is enforced in the API, not just the interface.",
-    tech: "React · Vite · Express · MongoDB · JWT",
-    url: "https://github.com/fahadhussainf786",
-    linkLabel: "GitHub profile ↗",
-    panel: "from-[#171106] via-[#100a05] to-black",
-  },
-  {
     title: "Shopify Store Scraper",
     kind: "Code Alpha",
     date: "2023 — 2024",
-    desc: "A Python/FastAPI service that scrapes Shopify store products and exports clean, structured data as CSV.",
-    details: "Turns messy storefront pages into clean product data other tools can use, with CSV export for spreadsheets and analysis.",
-    tech: "Python · FastAPI · REST APIs · CSV export",
+    desc: "Automated extraction of product catalogs, variants, and third-party app data into Supabase, with CSV export for competitor research.",
+    details: "Turns messy storefront pages into clean, structured product data other tools can use.",
+    tech: "Python · FastAPI · Supabase",
     url: "https://github.com/fahadhussainf786/Shopify-store-scraper-webapp",
     linkLabel: "View on GitHub ↗",
     panel: "from-[#06150c] via-[#050f09] to-black",
+  },
+  {
+    title: "Maxfit Fitness Application Backend",
+    kind: "Personal project",
+    date: "Personal",
+    desc: "REST API backend for a fitness platform modelling dynamic health data for 10+ metric types in MongoDB, with SQL reporting queries.",
+    details: "Backend/API project: dynamic health-data models in MongoDB with SQL reporting on top.",
+    tech: "Python · FastAPI · MongoDB · SQL",
+    url: "https://github.com/fahadhussainf786/Maxfit-ai-application-backend",
+    linkLabel: "View on GitHub ↗",
+    panel: "from-[#171106] via-[#100a05] to-black",
   },
 ];
 
@@ -254,12 +255,6 @@ export default function Home() {
   const previewRef = useRef(null);
   // quickTo functions for smooth cursor following (set in useEffect).
   const cursorMove = useRef(null);
-  // hoverJob = experience row under mouse (for thumbnail follower).
-  const [hoverJob, setHoverJob] = useState(null);
-  // thumbRef = experience thumbnail card following the cursor.
-  const thumbRef = useRef(null);
-  // thumbMove = quickTo movers for that thumbnail.
-  const thumbMove = useRef(null);
   // auroraRef = hero red aurora canvas element.
   const auroraRef = useRef(null);
 
@@ -434,6 +429,64 @@ export default function Home() {
       // Experience row text uses data-reveal above (reversible).
 
 
+
+      // ---- CIRCULAR PROJECTS RING (after Projects) ----
+      // Math idea: 5 panels sit on a circle. Each panel wrapper is
+      // rotated by its angle (0, 72, 144, 216, 288 degrees) in JSX,
+      // and the card is placed at radius var(--orbit-r) from centre.
+      // Scrolling rotates the whole ring; each card counter-rotates
+      // by the same amount, so cards stay upright and readable.
+      // Scrub ties rotation to the scrollbar: scroll down = ring
+      // turns one way, scroll up = it reverses exactly.
+      mm.add("(min-width: 768px)", () => {
+        // Centre words start faint; they brighten during the pin.
+        gsap.set(".orbit-word", { opacity: 0.15, y: 8 });
+        const orbitTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".orbit-section",
+            start: "top top",
+            end: "+=160%", // Pin for 1.6 extra screens of scroll.
+            scrub: 0.6,
+            pin: true,
+            anticipatePin: 1,
+          },
+        });
+        // Ring turns 150 degrees clockwise as you scroll down.
+        orbitTl.fromTo(".orbit-ring", { rotation: 0 }, { rotation: 150, ease: "none", duration: 1 }, 0);
+        // Each card counter-rotates -150deg from its start angle,
+        // cancelling the ring turn so text stays upright.
+        gsap.utils.toArray(".orbit-card").forEach((card) => {
+          const startAngle = Number(card.dataset.angle || 0);
+          orbitTl.fromTo(card,
+            { rotation: -startAngle },
+            { rotation: -startAngle - 150, ease: "none", duration: 1 }, 0);
+        });
+        // Centre statement reveals word by word (reversible scrub).
+        orbitTl.to(".orbit-word", { opacity: 1, y: 0, ease: "none", stagger: 0.05, duration: 0.6 }, 0.1);
+      });
+      // Phone: no pin (fast touch scroll), ring still turns and
+      // reverses with scroll as the section passes through.
+      mm.add("(max-width: 767px)", () => {
+        const orbitTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".orbit-section",
+            start: "top 85%",
+            end: "bottom 15%",
+            scrub: 0.6,
+          },
+        });
+        orbitTl.fromTo(".orbit-ring", { rotation: 0 }, { rotation: 110, ease: "none", duration: 1 }, 0);
+        gsap.utils.toArray(".orbit-card").forEach((card) => {
+          const startAngle = Number(card.dataset.angle || 0);
+          orbitTl.fromTo(card,
+            { rotation: -startAngle },
+            { rotation: -startAngle - 110, ease: "none", duration: 1 }, 0);
+        });
+        orbitTl.fromTo(".orbit-word",
+          { opacity: 0.15, y: 8 },
+          { opacity: 1, y: 0, ease: "none", stagger: 0.05, duration: 0.6 }, 0.1);
+      });
+
       // ---- FOOTER NAME: rises slightly as footer appears ----
       gsap.from(".footer-name", {
         yPercent: 24, opacity: 0.4, duration: 1, ease: "power3.out",
@@ -449,15 +502,6 @@ export default function Home() {
       cursorMove.current = {
         x: gsap.quickTo(cursorRef.current, "x", { duration: 0.35, ease: "power3.out" }),
         y: gsap.quickTo(cursorRef.current, "y", { duration: 0.35, ease: "power3.out" }),
-      };
-    }
-
-    // Experience thumbnail follower (same quickTo lerp as cursor pill).
-    if (thumbRef.current) {
-      gsap.set(thumbRef.current, { xPercent: -50, yPercent: -115 });
-      thumbMove.current = {
-        x: gsap.quickTo(thumbRef.current, "x", { duration: 0.45, ease: "power3.out" }),
-        y: gsap.quickTo(thumbRef.current, "y", { duration: 0.45, ease: "power3.out" }),
       };
     }
 
@@ -589,15 +633,6 @@ export default function Home() {
       window.removeEventListener("mousemove", onMouse);
     };
   }, []);
-
-  // Experience thumbnail follows mouse (desktop hover only).
-  function handleJobMouse(event) {
-    if (!window.matchMedia("(hover: hover)").matches) return;
-    if (thumbMove.current) {
-      thumbMove.current.x(event.clientX);
-      thumbMove.current.y(event.clientY);
-    }
-  }
 
   // Mouse move over the project preview: move the VIEW PROJECT pill.
   function handlePreviewMouse(event) {
@@ -773,19 +808,26 @@ export default function Home() {
         <div className="mt-14 grid items-start gap-12 text-[17px] leading-8 text-neutral-400 lg:grid-cols-12">
           <div className="space-y-8 lg:col-span-7">
           <p data-reveal>
-            As the sole full-stack developer at Mehdi Technologies, I owned features
-            end to end. A <strong className="text-neutral-100">Software Engineer</strong> building
-            web applications — frontend interfaces, backend APIs, databases, and
-            authentication. Mostly I build with{" "}
-            <strong className="text-neutral-100">React, Next.js, Node.js, Express, Python, and FastAPI</strong> —
-            and I&rsquo;m not attached to any particular stack.
+            At Mehdi Technologies I was the{" "}
+            <strong className="text-neutral-100">only full-stack developer</strong>, so every
+            product passed through my hands — planning, building, deploying and
+            fixing. I work across{" "}
+            <strong className="text-neutral-100">React and Next.js</strong> interfaces,{" "}
+            <strong className="text-neutral-100">Node, Express and FastAPI</strong> backends,
+            and <strong className="text-neutral-100">PostgreSQL and MongoDB</strong> databases,
+            choosing the tool that fits the problem instead of forcing one stack
+            everywhere.
           </p>
           <p data-reveal>
-            The most important part of software development is understanding the problem
-            and choosing the right tools to build{" "}
-            <strong className="text-neutral-100">scalable, reliable solutions</strong>. That
-            includes an AI document chatbot — 10,000+ FAISS vectors, about 65% less
-            manual search, answers in under a second, in production.
+            Good software starts before the code:{" "}
+            <strong className="text-neutral-100">understand the user</strong>, keep the system
+            simple, and make it{" "}
+            <strong className="text-neutral-100">secure and fast</strong>. That approach shipped
+            a multi-portal platform with{" "}
+            <strong className="text-neutral-100">JWT/RBAC</strong> access and an AI document
+            search over <strong className="text-neutral-100">10,000+ vectors</strong> that cut
+            manual lookup by <strong className="text-neutral-100">about 65%</strong>, with
+            answers in under a second.
           </p>
           </div>
           {/* Portrait column: INFO label, oval mask, badge. */}
@@ -939,6 +981,61 @@ export default function Home() {
           </div>
         </section>
 
+
+        {/* ---------- CIRCULAR PROJECTS (ring in motion) ---------- */}
+        {/* Panels arranged in a circle around centre text. Scroll */}
+        {/* rotates the ring; scrolling up reverses it (scrub). */}
+        {/* --orbit-r = circle radius, smaller on phone. */}
+        <section
+          id="motion"
+          className="orbit-section relative z-10 flex h-[100svh] min-h-[640px] items-center justify-center overflow-hidden px-5 [--orbit-r:34vw] md:[--orbit-r:min(32vw,340px)]"
+        >
+          {/* Ring: square box centred; GSAP rotates this whole box. */}
+          <div className="orbit-ring absolute left-1/2 top-1/2 aspect-square w-[min(92vw,820px)] -translate-x-1/2 -translate-y-1/2" aria-label="Projects in circular motion">
+            {projects.map((item, index) => {
+              // Angle for this panel: full circle 360 / 5 projects.
+              const angle = index * (360 / projects.length);
+              return (
+                // Wrapper rotated to this panel's angle on the circle.
+                <div key={index} className="absolute inset-0" style={{ transform: "rotate(" + angle + "deg)" }}>
+                  {/* Positioner: sits at radius from centre, centred on itself. */}
+                  <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: "calc(50% + var(--orbit-r))" }}>
+                    {/* Card: GSAP counter-rotates it to stay upright. */}
+                    {/* data-angle tells GSAP its starting angle. */}
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener"
+                      data-angle={angle}
+                      className={"orbit-card block w-[34vw] max-w-[150px] rounded-2xl border border-white/10 bg-gradient-to-br p-4 shadow-2xl md:w-56 md:max-w-none md:rounded-[24px] md:p-6 " + item.panel}
+                    >
+                      <span className={microLabel + " text-neutral-500"}>{item.date}</span>
+                      <span className="mt-2 block font-serif text-lg italic leading-tight text-neutral-100 md:mt-3 md:text-2xl">
+                        {item.title}
+                      </span>
+                      <span className="mt-2 hidden text-xs leading-5 text-neutral-500 md:block">{item.tech}</span>
+                      <span className="mt-3 block h-1.5 w-1.5 rounded-full bg-[#E30613]" aria-hidden="true"></span>
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {/* Centre text: different wording, word reveal on scroll. */}
+          <div className="pointer-events-none relative z-10 max-w-[58vw] text-center md:max-w-md">
+            <p className={microLabel + " text-neutral-500"}>
+              <span className="text-[#E30613]">●</span>&nbsp;&nbsp;In motion
+            </p>
+            <p className="mt-4 text-2xl font-medium leading-[1.2] tracking-[-0.01em] text-neutral-100 md:text-5xl">
+              {["Good", "work", "keeps", "turning", "—", "every", "project", "teaches", "the", "next", "one."].map((word, i) => (
+                <span key={i} className={"orbit-word inline-block " + (word === "turning" || word === "next" ? "font-serif italic font-normal" : "")}>
+                  {word}&nbsp;
+                </span>
+              ))}
+            </p>
+          </div>
+        </section>
+
         {/* ---------- SKILLS ---------- */}
         <section id="skills" className="relative z-10 px-5 py-20 md:px-10 md:py-32">
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
@@ -1016,7 +1113,7 @@ export default function Home() {
         <div className="mt-14">
           {jobs.map((job, index) => (
             // Row inverts to white on hover (CSS sweep in globals.css).
-            <article key={index} onMouseEnter={() => setHoverJob(index)} onMouseLeave={() => setHoverJob(null)} onMouseMove={handleJobMouse} className={"exp-row gs-job group relative border-t px-4 py-10 md:px-6 " + hairline}>
+            <article key={index} className={"exp-row gs-job group relative border-t px-4 py-10 md:px-6 " + hairline}>
               {/* Content sits above the white sweep layer. */}
               <div className="relative z-10 grid gap-4 transition-colors duration-300 group-hover:text-black md:grid-cols-12 md:gap-6">
                 {/* Date column. */}
@@ -1043,22 +1140,21 @@ export default function Home() {
         </div>
       </section>
 
-        {/* Cursor-following thumbnail card (desktop, lerped quickTo). */}
-        <div
-          ref={thumbRef}
-          className={"pointer-events-none fixed left-0 top-0 z-40 hidden h-[190px] w-[280px] overflow-hidden rounded-xl border border-white/15 shadow-2xl transition-opacity duration-200 lg:block " + (hoverJob === null ? "opacity-0" : "opacity-100")}
-          aria-hidden="true"
-        >
-          {hoverJob !== null && (
-            <div className={"flex h-full flex-col justify-between bg-gradient-to-br p-5 " + jobs[hoverJob].panel}>
-              <p className={microLabel + " text-neutral-400"}>{jobs[hoverJob].when}</p>
-              <div>
-                <p className="font-serif text-2xl italic text-neutral-100">{jobs[hoverJob].role}</p>
-                <p className="mt-1 text-sm text-neutral-400">{jobs[hoverJob].where}</p>
-              </div>
-            </div>
-          )}
-        </div>
+      {/*
+        EXPERIENCE HOVER POPUP — REMOVED (user request, it blocked text).
+        It used to be, all in this file (app/page.js):
+        1) State/refs at top of Home(): hoverJob, thumbRef, thumbMove.
+        2) GSAP quickTo movers for thumbRef in the main useEffect.
+        3) handleJobMouse(event) sending mouse x/y to thumbMove.
+        4) onMouseEnter/onMouseLeave/onMouseMove on each <article> row.
+        5) A fixed thumbnail <div ref={thumbRef}> after this section
+           showing jobs[hoverJob].when / role / where on job.panel.
+        TO RE-ADD: restore those 5 pieces (job.panel data is still
+        in the jobs array above), keep pointer-events-none, and
+        show/hide with opacity based on hoverJob === null.
+        Row hover invert (white sweep) is separate: .exp-row in
+        app/globals.css — that part stays.
+      */}
 
       {/* ---------- EDUCATION ---------- */}
       <section id="education" className="px-5 py-20 md:px-10 md:py-32">
@@ -1068,8 +1164,9 @@ export default function Home() {
           <div className={"border-t pt-8 " + hairline}>
             <p data-reveal className={microLabel + " text-neutral-500"}>Degree</p>
             <h3 data-reveal className="mt-4 text-3xl font-medium text-neutral-100">BS Software Engineering</h3>
-            <p data-reveal className="mt-2 font-medium text-neutral-300">NUML Islamabad</p>
+            <p data-reveal className="mt-2 font-medium text-neutral-300">National University of Modern Languages (NUML), Islamabad</p>
             <p data-reveal className="mt-1 text-sm text-neutral-500">2018 — 2022</p>
+            <p data-reveal className="mt-3 text-sm text-neutral-400">Languages: English (Proficient), Urdu (Native)</p>
             <p data-reveal className="mt-5 max-w-md leading-7 text-neutral-400">
               A software engineering foundation — data structures, databases,
               and system design — that shows up in how I structure production
