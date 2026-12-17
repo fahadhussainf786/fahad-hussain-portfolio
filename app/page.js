@@ -71,6 +71,16 @@ const techGroups = [
 // match the fixed CV exactly (CV wording wins).
 const jobs = [
   {
+    when: "Jun 2026 — Present",
+    role: "Independent Full-Stack Developer",
+    where: "Self-employed",
+    panel: "from-[#2a0505] via-[#16060a] to-black",
+    points: [
+      "Building full-stack and AI web applications with React, Next.js, Node.js, and FastAPI, including a live deployed portfolio.",
+      "Focused on secure APIs, reliable databases, and fast, clean interfaces companies can ship and maintain.",
+    ],
+  },
+  {
     when: "Nov 2025 — May 2026",
     role: "Full-Stack Developer",
     where: "Mehdi Technologies, Islamabad",
@@ -93,11 +103,12 @@ const jobs = [
   },
   {
     when: "Mar 2022 — Jun 2023",
-    role: "Independent Full-Stack Development",
-    where: "",
+    role: "Independent Full-Stack Developer",
+    where: "Freelance",
     panel: "from-[#12071f] via-[#0a0614] to-black",
     points: [
-      "Designed and deployed full-stack web applications with React frontends, FastAPI backends, JWT-secured REST APIs, and SQL/MongoDB data persistence.",
+      "Built web applications for a few clients and independent projects using React frontends, FastAPI backends, JWT-secured REST APIs, and SQL/MongoDB databases.",
+      "Delivered complete applications with clean code structure and reusable components, giving small clients a working product without hiring a full team.",
     ],
   },
 ];
@@ -900,10 +911,14 @@ export default function Home() {
         <div className="mt-16 grid items-start gap-14 lg:grid-cols-12">
           <div className="max-w-[640px] space-y-7 text-[20px] leading-[1.7] text-neutral-400 lg:col-span-7">
           <p data-reveal>
-            At Mehdi Technologies I was the{" "}
+            Software Engineer with{" "}
+            <strong className="text-neutral-100">1.5+ years building web applications end to end</strong>,
+            including full-stack development at Mehdi Technologies and a software
+            development internship at Code Alpha. At Mehdi I was the{" "}
             <strong className="text-neutral-100">only full-stack developer</strong>, so every
             product passed through my hands — planning, building, deploying and
-            fixing. I work across{" "}
+            fixing. I help companies ship faster by owning frontend, backend,
+            database and deployment across{" "}
             <strong className="text-neutral-100">React and Next.js</strong> interfaces,{" "}
             <strong className="text-neutral-100">Node, Express and FastAPI</strong> backends,
             and <strong className="text-neutral-100">PostgreSQL and MongoDB</strong> databases,
