@@ -2,7 +2,7 @@
 // Left: title, simple description, tech pills, Visit button.
 // Right: small pictures column; scrolling/clicking changes big picture.
 "use client";
-import { useState } from "react";
+import { use, useState } from "react";
 import { worksphereImage, worksphereGallery } from "../../worksphere-image";
 
 // All projects data for detail pages.
@@ -53,7 +53,8 @@ const projects = {
 
 export default function ProjectDetailPage({ params }) {
   // Find project by slug in the URL.
-  const project = projects[params.slug] || projects.worksphere;
+  const { slug } = use(params);
+  const project = projects[slug] || projects.worksphere;
   // Pictures: real screenshots if available, else feature panels.
   const pictures = project.images || project.features.map((label) => ({ label, src: null }));
   // Which picture is big right now.
