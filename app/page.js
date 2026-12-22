@@ -119,6 +119,7 @@ const jobs = [
 const projects = [
   {
     title: "RAG AI Document Chatbot",
+    detailUrl: "/projects/rag-ai-document-chatbot",
     desc: "Private document Q&A over PDFs and text files using semantic chunking, embeddings, and top-K similarity search; about 85% answer relevance in internal tests.",
     details: "10,000+ FAISS vectors, about 65% less manual search, answers in under 1 second — in production at Mehdi Technologies.",
     tech: "Python · React · FastAPI · LangChain · FAISS",
@@ -128,6 +129,7 @@ const projects = [
   },
   {
     title: "Multi-Portal Blogs & Jobs Dashboard",
+    detailUrl: "/projects/multi-portal-dashboard",
     desc: "Role-based admin dashboard with CRUD across blogs, jobs, applicants, and content, with input validation and optimized SQL queries.",
     details: "20+ REST endpoints secured with JWT authentication and role-based access, consolidating admin operations into one system.",
     tech: "React · FastAPI · PostgreSQL · Supabase · JWT/RBAC",
@@ -137,6 +139,7 @@ const projects = [
   },
   {
     title: "WorkSphere — Visual Team Project Management Platform",
+    detailUrl: "/projects/worksphere",
     desc: "Team workspace platform for organising workspaces, projects, and assigned tasks with visual progress tracking.",
     details: "Teams create workspaces, break work into tasks, and track progress in one shared place.",
     tech: "Next.js · Laravel · MySQL · Tailwind CSS",
@@ -148,6 +151,7 @@ const projects = [
   },
   {
     title: "Shopify Store Scraper",
+    detailUrl: "/projects/shopify-store-scraper",
     desc: "Automated extraction of product catalogs, variants, and third-party app data into Supabase, with CSV export for competitor research.",
     details: "Turns messy storefront pages into clean, structured product data other tools can use.",
     tech: "Python · FastAPI · Supabase",
@@ -157,6 +161,7 @@ const projects = [
   },
   {
     title: "Maxfit Fitness Application Backend",
+    detailUrl: "/projects/maxfit-backend",
     desc: "REST API backend for a fitness platform modelling dynamic health data for 10+ metric types in MongoDB, with SQL reporting queries.",
     details: "Backend/API project: dynamic health-data models in MongoDB with SQL reporting on top.",
     tech: "Python · FastAPI · MongoDB · SQL",
@@ -1056,7 +1061,7 @@ export default function Home() {
                   {/* Cursor pill: follows mouse on hover (desktop). */}
                   {/* Bottom buttons on every project image, white font. */}
                   <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap gap-3 p-6">
-                    <a href={project.url} target={project.url.startsWith("http") ? "_blank" : undefined} rel="noopener" className="rounded-full bg-black/60 px-5 py-2.5 font-semibold text-white backdrop-blur hover:bg-black/80">
+                    <a href={project.detailUrl || project.url} rel="noopener" className="rounded-full bg-black/60 px-5 py-2.5 font-semibold text-white backdrop-blur hover:bg-black/80">
                       See details
                     </a>
                     <a href={project.liveUrl || project.url} target="_blank" rel="noopener" className="rounded-full bg-black/60 px-5 py-2.5 font-semibold text-white backdrop-blur hover:bg-black/80">
