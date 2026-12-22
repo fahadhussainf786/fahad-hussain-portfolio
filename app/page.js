@@ -1022,11 +1022,16 @@ export default function Home() {
             {/* RIGHT: sticky preview panel. */}
             <div className="order-1 lg:order-2">
               <div className="sticky top-[16vh]">
+                {/* Date left, PREVIEW right, like reference. */}
+                <div className={"mb-3 flex items-center justify-between text-neutral-500 " + microLabel}>
+                  <span>2026</span>
+                  <span>Preview</span>
+                </div>
                 {/* Preview link: whole panel opens the GitHub link. */}
                 <div
                   ref={previewRef}
                   onMouseMove={handlePreviewMouse}
-                  className="group relative block overflow-hidden rounded-[28px] border border-white/10"
+                  className="group relative block overflow-hidden border border-white/10 [transform:perspective(1200px)_rotateY(-4deg)]"
                 >
                   {/* Inner panel re-mounts per project (key) = crossfade. */}
                   <div

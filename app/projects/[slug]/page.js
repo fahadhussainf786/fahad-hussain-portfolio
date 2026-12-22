@@ -62,22 +62,22 @@ export default function ProjectDetailPage({ params }) {
   const current = pictures[active];
 
   return (
-    <main className="min-h-screen bg-[#050505] px-5 py-10 text-neutral-100 md:px-10 md:py-14">
+    <main className="min-h-screen bg-[#050505] px-5 py-8 text-neutral-100 md:px-16 md:py-10">
       <a href="/#projects" className="text-sm font-bold uppercase tracking-wide text-neutral-300 hover:text-white">↖ Back</a>
 
-      <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:gap-16">
+      <div className="mt-20 grid gap-12 lg:grid-cols-[42%_58%] lg:gap-10">
         {/* LEFT: simple description like reference. */}
         <div>
-          <h1 className="text-6xl font-extrabold leading-[0.95] tracking-[-0.02em] md:text-7xl">
+          <h1 className="text-6xl font-extrabold leading-[0.95] tracking-[-0.03em] md:text-[88px]">
             {project.title} <span className="align-top text-lg font-semibold text-neutral-400">2026</span>
           </h1>
-          <p className="mt-8 max-w-md text-lg leading-8 text-neutral-400">{project.desc}</p>
-          <div className="mt-8 flex flex-wrap gap-2">
+          <p className="mt-24 max-w-[520px] text-[19px] leading-[1.55] text-neutral-400">{project.desc}</p>
+          <div className="mt-7 flex flex-wrap gap-2">
             {project.tech.map((item) => (
               <span key={item} className="rounded-full border border-white/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-300">{item}</span>
             ))}
           </div>
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-9 flex flex-wrap gap-3">
             <a href={project.visit} target="_blank" rel="noopener" className="rounded-full border border-white/25 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white hover:border-white/60">Visit →</a>
             {project.github ? (
               <a href={project.github} target="_blank" rel="noopener" className="rounded-full border border-white/25 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white hover:border-white/60">GitHub →</a>
@@ -93,9 +93,9 @@ export default function ProjectDetailPage({ params }) {
         {/* RIGHT: small pictures column + big picture. */}
         <div className="flex gap-4">
           {/* Small pictures: scrollable column, click changes big picture. */}
-          <div className="flex max-h-[70vh] w-24 shrink-0 flex-col gap-3 overflow-y-auto pr-1 md:w-32">
+          <div className="flex max-h-[78vh] w-28 shrink-0 flex-col gap-2 overflow-y-auto pr-1 md:w-[150px]">
             {pictures.map((shot, index) => (
-              <button key={shot.label} onClick={() => setActive(index)} className={"overflow-hidden rounded-[10px] border " + (index === active ? "border-white" : "border-white/15 opacity-60 hover:opacity-100")}>
+              <button key={shot.label} onClick={() => setActive(index)} className={"overflow-hidden border " + (index === active ? "border-white" : "border-white/15 opacity-60 hover:opacity-100")}>
                 {shot.src ? (
                   <img src={shot.src} alt={shot.label} className="aspect-[4/3] w-full object-cover object-left-top" />
                 ) : (
@@ -107,9 +107,9 @@ export default function ProjectDetailPage({ params }) {
           {/* Big picture. */}
           <div className="min-w-0 flex-1">
             {current.src ? (
-              <img src={current.src} alt={current.label} className="w-full rounded-[18px] border border-white/10" />
+              <img src={current.src} alt={current.label} className="w-full border border-white/10 [transform:perspective(1400px)_rotateY(-3deg)]" />
             ) : (
-              <div className={"flex aspect-[4/3] w-full items-center justify-center rounded-[18px] border border-white/10 bg-gradient-to-br p-10 text-center " + project.panel}>
+              <div className={"flex aspect-[4/3] w-full items-center justify-center border border-white/10 bg-gradient-to-br p-10 text-center [transform:perspective(1400px)_rotateY(-3deg)] " + project.panel}>
                 <p className="font-serif text-4xl italic text-neutral-100">{current.label}</p>
               </div>
             )}
