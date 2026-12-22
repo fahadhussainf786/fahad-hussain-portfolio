@@ -1030,31 +1030,30 @@ export default function Home() {
                     key={activeProject}
                     className={"preview-swap relative flex aspect-[4/3] flex-col justify-between overflow-hidden bg-gradient-to-br p-7 md:p-9 " + project.panel}
                   >
-                    {/* Real project picture when available, dark overlay keeps text readable. */}
+                    {/* Real project picture: image only, no text on top. */}
                     {project.image ? (
+                      <img src={project.image} alt={project.title} className="absolute inset-0 h-full w-full object-cover object-left-top" />
+                    ) : (
                       <>
-                        <img src={project.image} alt={project.title} className="absolute inset-0 h-full w-full object-cover object-top" />
-                        <span className="absolute inset-0 bg-black/55" aria-hidden="true"></span>
+                        {/* Top label: PREVIEW right. */}
+                        <div className={"relative flex items-center justify-end text-neutral-400 " + microLabel}>
+                          <span>Preview</span>
+                        </div>
+                        {/* Middle: big serif title + description. */}
+                        <div className="relative">
+                          <p className="font-serif text-4xl italic leading-tight text-neutral-100 md:text-5xl">
+                            {project.title}
+                          </p>
+                          <p className="mt-4 max-w-md leading-7 text-neutral-400">{project.desc}</p>
+                          <p className="mt-3 max-w-md text-sm leading-6 text-neutral-500">{project.details}</p>
+                        </div>
+                        {/* Bottom: tech + honest link label. */}
+                        <div className="relative flex flex-wrap items-end justify-between gap-3">
+                          <p className="max-w-[70%] text-sm text-neutral-500">{project.tech}</p>
+                          <p className="font-semibold text-neutral-100">{project.linkLabel}</p>
+                        </div>
                       </>
-                    ) : null}
-                    {/* Top labels: date left, PREVIEW right. */}
-                    <div className={"relative flex items-center justify-end text-neutral-400 " + microLabel}>
-                      <span>Preview</span>
-                    </div>
-                    {/* Middle: big serif title + description (illustrated panel, */}
-                    {/* no fake screenshot). */}
-                    <div className="relative">
-                      <p className="font-serif text-4xl italic leading-tight text-neutral-100 md:text-5xl">
-                        {project.title}
-                      </p>
-                      <p className="mt-4 max-w-md leading-7 text-neutral-400">{project.desc}</p>
-                      <p className="mt-3 max-w-md text-sm leading-6 text-neutral-500">{project.details}</p>
-                    </div>
-                    {/* Bottom: tech + honest link label. */}
-                    <div className="relative flex flex-wrap items-end justify-between gap-3">
-                      <p className="max-w-[70%] text-sm text-neutral-500">{project.tech}</p>
-                      <p className="font-semibold text-neutral-100">{project.linkLabel}</p>
-                    </div>
+                    )}
                   </div>
                   {/* Cursor pill: follows mouse on hover (desktop). */}
                   <span
@@ -1095,8 +1094,9 @@ export default function Home() {
                   className={"orbit-card absolute left-1/2 top-1/2 block aspect-[4/3] w-[270px] overflow-hidden rounded-[10px] bg-gradient-to-br shadow-2xl will-change-transform md:w-[440px] " + item.panel}
                 >
                   {item.image ? (
-                    <img src={item.image} alt="" className="absolute inset-0 h-full w-full object-cover object-top" aria-hidden="true" />
-                  ) : null}
+                    <img src={item.image} alt="" className="absolute inset-0 h-full w-full object-cover object-left-top" aria-hidden="true" />
+                  ) : (
+                    <>
                   {/* Mock-UI shapes only: window bar, sidebar, chart. */}
                   <span className="absolute inset-x-0 top-0 block h-[11%] bg-white/[0.07]" aria-hidden="true"></span>
                   <span className="absolute bottom-0 left-0 top-[11%] block w-[22%] bg-black/25" aria-hidden="true"></span>
@@ -1108,6 +1108,8 @@ export default function Home() {
                     ))}
                   </span>
                   <span className="absolute right-[8%] top-[22%] block h-14 w-14 rounded-full border-[10px] border-white/20 md:h-20 md:w-20" aria-hidden="true"></span>
+                    </>
+                  )}
                 </a>
               );
             })}
