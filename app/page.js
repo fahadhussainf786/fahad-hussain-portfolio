@@ -140,7 +140,8 @@ const projects = [
     desc: "Team workspace platform for organising workspaces, projects, and assigned tasks with visual progress tracking.",
     details: "Teams create workspaces, break work into tasks, and track progress in one shared place.",
     tech: "Next.js · Laravel · MySQL · Tailwind CSS",
-    url: "https://worksphere-ruddy-three.vercel.app",
+    url: "/projects/worksphere",
+    liveUrl: "https://worksphere-ruddy-three.vercel.app",
     linkLabel: "Explore live project ↗",
     image: worksphereImage,
     panel: "from-[#12071f] via-[#0a0614] to-black",
@@ -1017,11 +1018,8 @@ export default function Home() {
             <div className="order-1 lg:order-2">
               <div className="sticky top-[16vh]">
                 {/* Preview link: whole panel opens the GitHub link. */}
-                <a
+                <div
                   ref={previewRef}
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener"
                   onMouseMove={handlePreviewMouse}
                   className="group relative block overflow-hidden rounded-[28px] border border-white/10"
                 >
@@ -1056,6 +1054,15 @@ export default function Home() {
                     )}
                   </div>
                   {/* Cursor pill: follows mouse on hover (desktop). */}
+                  {/* Bottom buttons on every project image, white font. */}
+                  <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap gap-3 p-6">
+                    <a href={project.url} target={project.url.startsWith("http") ? "_blank" : undefined} rel="noopener" className="rounded-full bg-black/60 px-5 py-2.5 font-semibold text-white backdrop-blur hover:bg-black/80">
+                      See details
+                    </a>
+                    <a href={project.liveUrl || project.url} target="_blank" rel="noopener" className="rounded-full bg-black/60 px-5 py-2.5 font-semibold text-white backdrop-blur hover:bg-black/80">
+                      View live Project
+                    </a>
+                  </div>
                   <span
                     ref={cursorRef}
                     className={"pointer-events-none absolute left-0 top-0 z-10 hidden rounded-full bg-[#E30613] px-4 py-2 text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 lg:block " + microLabel}
@@ -1063,7 +1070,7 @@ export default function Home() {
                   >
                     View Project
                   </span>
-                </a>
+                </div>
                 {/* Counter under preview. */}
                 <p className={"mt-4 text-neutral-500 " + microLabel}>
                   ({activeProject + 1} / {projects.length})
