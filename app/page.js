@@ -138,9 +138,9 @@ const projects = [
     title: "WorkSphere — Visual Team Project Management Platform",
     desc: "Team workspace platform for organising workspaces, projects, and assigned tasks with visual progress tracking.",
     details: "Teams create workspaces, break work into tasks, and track progress in one shared place.",
-    tech: "Next.js · React · Tailwind CSS",
-    url: "https://github.com/fahadhussainf786/Worksphere-team-management-webapp",
-    linkLabel: "View on GitHub ↗",
+    tech: "Next.js · Laravel · MySQL · Tailwind CSS",
+    url: "https://worksphere-ruddy-three.vercel.app",
+    linkLabel: "Explore live project ↗",
     panel: "from-[#12071f] via-[#0a0614] to-black",
   },
   {
@@ -169,7 +169,7 @@ const projects = [
 // Cards are pure visuals (gradient + mock-UI shapes, NO text on them).
 // label is only for screen readers / link names, never shown.
 const galleryPanels = [
-  ...projects.map((item) => ({ label: item.title, url: item.url, panel: item.panel })),
+  ...projects.map((item) => ({ label: item.title, url: item.url, panel: item.panel, image: item.image })),
   { label: "Secure APIs visual", url: "#skills", panel: "from-[#0a2a3a] via-[#07131a] to-black" },
   { label: "Production AI visual", url: "#skills", panel: "from-[#3a0a0a] via-[#1a0505] to-black" },
   { label: "Delivery visual", url: "#experience", panel: "from-[#241040] via-[#12071f] to-black" },
@@ -1026,15 +1026,22 @@ export default function Home() {
                   {/* Inner panel re-mounts per project (key) = crossfade. */}
                   <div
                     key={activeProject}
-                    className={"preview-swap flex aspect-[4/3] flex-col justify-between bg-gradient-to-br p-7 md:p-9 " + project.panel}
+                    className={"preview-swap relative flex aspect-[4/3] flex-col justify-between overflow-hidden bg-gradient-to-br p-7 md:p-9 " + project.panel}
                   >
+                    {/* Real project picture when available, dark overlay keeps text readable. */}
+                    {project.image ? (
+                      <>
+                        <img src={project.image} alt={project.title} className="absolute inset-0 h-full w-full object-cover object-top" />
+                        <span className="absolute inset-0 bg-black/55" aria-hidden="true"></span>
+                      </>
+                    ) : null}
                     {/* Top labels: date left, PREVIEW right. */}
-                    <div className={"flex items-center justify-end text-neutral-400 " + microLabel}>
+                    <div className={"relative flex items-center justify-end text-neutral-400 " + microLabel}>
                       <span>Preview</span>
                     </div>
                     {/* Middle: big serif title + description (illustrated panel, */}
                     {/* no fake screenshot). */}
-                    <div>
+                    <div className="relative">
                       <p className="font-serif text-4xl italic leading-tight text-neutral-100 md:text-5xl">
                         {project.title}
                       </p>
@@ -1042,7 +1049,7 @@ export default function Home() {
                       <p className="mt-3 max-w-md text-sm leading-6 text-neutral-500">{project.details}</p>
                     </div>
                     {/* Bottom: tech + honest link label. */}
-                    <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div className="relative flex flex-wrap items-end justify-between gap-3">
                       <p className="max-w-[70%] text-sm text-neutral-500">{project.tech}</p>
                       <p className="font-semibold text-neutral-100">{project.linkLabel}</p>
                     </div>
@@ -1085,6 +1092,9 @@ export default function Home() {
                   aria-label={item.label}
                   className={"orbit-card absolute left-1/2 top-1/2 block aspect-[4/3] w-[270px] overflow-hidden rounded-[10px] bg-gradient-to-br shadow-2xl will-change-transform md:w-[440px] " + item.panel}
                 >
+                  {item.image ? (
+                    <img src={item.image} alt="" className="absolute inset-0 h-full w-full object-cover object-top" aria-hidden="true" />
+                  ) : null}
                   {/* Mock-UI shapes only: window bar, sidebar, chart. */}
                   <span className="absolute inset-x-0 top-0 block h-[11%] bg-white/[0.07]" aria-hidden="true"></span>
                   <span className="absolute bottom-0 left-0 top-[11%] block w-[22%] bg-black/25" aria-hidden="true"></span>
