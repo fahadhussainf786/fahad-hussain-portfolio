@@ -17,6 +17,7 @@
 // useState remembers changing values. useEffect runs after page shows.
 // useRef remembers a DOM element (used for the cursor pill).
 import { useEffect, useRef, useState } from "react";
+import { worksphereImage } from "./worksphere-image";
 
 // GSAP animation library + its ScrollTrigger plugin (scroll animations).
 import gsap from "gsap";
@@ -141,6 +142,7 @@ const projects = [
     tech: "Next.js · Laravel · MySQL · Tailwind CSS",
     url: "https://worksphere-ruddy-three.vercel.app",
     linkLabel: "Explore live project ↗",
+    image: worksphereImage,
     panel: "from-[#12071f] via-[#0a0614] to-black",
   },
   {
