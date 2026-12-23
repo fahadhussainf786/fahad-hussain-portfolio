@@ -926,10 +926,9 @@ export default function Home() {
             — responsive frontend, secure APIs, databases, and deployment. At
             Mehdi Technologies, as the{" "}
             <strong className="text-neutral-100">sole full-stack developer</strong>, shipped{" "}
-            <strong className="text-neutral-100">5+ production web applications</strong> with
+            <strong className="text-neutral-100">7+ production web applications</strong> with
             React, Next.js, Node.js, Express.js, and FastAPI —{" "}
-            <strong className="text-neutral-100">multi-portal admin dashboards</strong>,{" "}
-            <strong className="text-neutral-100">secure role-based APIs</strong>, and{" "}
+            <strong className="text-neutral-100">secure role-based APIs</strong> and{" "}
             <strong className="text-neutral-100">fast, responsive interfaces</strong> that
             turned complex daily workflows into{" "}
             <strong className="text-neutral-100">one simple, reliable system</strong> teams can
