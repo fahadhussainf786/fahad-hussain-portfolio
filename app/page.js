@@ -1077,11 +1077,11 @@ export default function Home() {
                   </div>
                   {/* Cursor pill: follows mouse on hover (desktop). */}
                   {/* Bottom buttons on every project image, white font. */}
-                  <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap gap-3 p-6">
-                    <a href={project.detailUrl || project.url} rel="noopener" className="rounded-full bg-black/60 px-5 py-2.5 font-semibold text-white backdrop-blur hover:bg-black/80">
+                  <div className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap gap-2 p-4">
+                    <a href={project.detailUrl || project.url} rel="noopener" className="rounded-full bg-black/55 px-4 py-2 text-sm font-semibold text-white backdrop-blur hover:bg-black/80">
                       See details
                     </a>
-                    <a href={project.liveUrl || project.url} target="_blank" rel="noopener" className="rounded-full bg-black/60 px-5 py-2.5 font-semibold text-white backdrop-blur hover:bg-black/80">
+                    <a href={project.liveUrl || project.url} target="_blank" rel="noopener" className="rounded-full bg-black/55 px-4 py-2 text-sm font-semibold text-white backdrop-blur hover:bg-black/80">
                       View live Project
                     </a>
                   </div>
