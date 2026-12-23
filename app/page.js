@@ -1040,11 +1040,11 @@ export default function Home() {
                   {/* Inner panel re-mounts per project (key) = crossfade. */}
                   <div
                     key={activeProject}
-                    className={"preview-swap relative flex aspect-[16/10] flex-col justify-between overflow-hidden border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.55)] bg-gradient-to-br p-7 md:p-9 " + project.panel}
+                    className={"preview-swap relative flex aspect-[16/9] flex-col justify-between overflow-hidden border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.55)] bg-gradient-to-br p-7 md:p-9 " + project.panel}
                   >
                     {/* Real project picture: image only, no text on top. */}
                     {project.image ? (
-                      <img src={project.image} alt={project.title} className="absolute inset-0 h-full w-full bg-black object-contain" />
+                      <img src={project.image} alt={project.title} className="absolute inset-0 h-full w-full object-cover" />
                     ) : (
                       <>
                         {/* Top label: PREVIEW right. */}
