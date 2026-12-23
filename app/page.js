@@ -927,13 +927,13 @@ export default function Home() {
             Mehdi Technologies, as the{" "}
             <strong className="text-neutral-100">sole full-stack developer</strong>, shipped{" "}
             <strong className="text-neutral-100">5+ production web applications</strong> with
-            React, Next.js, Node.js, Express.js, and FastAPI — including a{" "}
-            <strong className="text-neutral-100">JWT/RBAC PostgreSQL admin platform</strong>{" "}
-            that brought scattered operations into{" "}
-            <strong className="text-neutral-100">one system</strong>, and{" "}
-            <strong className="text-neutral-100">AI document search</strong> that cut manual
-            lookup by <strong className="text-neutral-100">about 65%</strong>, answering in{" "}
-            <strong className="text-neutral-100">under 1 second</strong>.
+            React, Next.js, Node.js, Express.js, and FastAPI —{" "}
+            <strong className="text-neutral-100">multi-portal admin dashboards</strong>,{" "}
+            <strong className="text-neutral-100">secure role-based APIs</strong>, and{" "}
+            <strong className="text-neutral-100">fast, responsive interfaces</strong> that
+            turned complex daily workflows into{" "}
+            <strong className="text-neutral-100">one simple, reliable system</strong> teams can
+            run with confidence.
           </p>
           </div>
           {/* Portrait: red rectangle bleeding off the right edge. */}
