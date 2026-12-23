@@ -854,7 +854,7 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/80 to-transparent" aria-hidden="true"></div>
 
         {/* Top-left manifesto (fades out during pin scrub). */}
-        <div className="hero-corner absolute left-5 top-24 z-20 text-white mix-blend-difference md:left-[3vw]">
+        <div style={{ opacity: atTop ? 1 : 0 }} className="absolute left-5 top-24 z-20 text-white mix-blend-difference transition-opacity duration-300 md:left-[3vw]">
           <p className="font-serif text-lg italic text-neutral-200">Software engineer, building complete web products.</p>
         </div>
 
