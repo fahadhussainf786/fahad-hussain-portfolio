@@ -262,8 +262,8 @@ export default function Home() {
   const [copied, setCopied] = useState(false);
   // rail = right sidebar state: visible?, active section index,
   // fill amount (0-1) per segment, and label playhead position %.
-  const [rail, setRail] = useState({ visible: false, active: 0, fills: [0, 0, 0, 0, 0], playhead: 0 });
-  // navHidden = top nav fades out during hero + gallery pins.
+  const [rail, setRail] = useState({ visible: false, active: 0, fills: [0, 0, 0, 0], playhead: 0 });
+  // navHidden = top nav fades out during the hero pin.
   const [navHidden, setNavHidden] = useState(false);
   // atTop = true only at very top, hero bottom links show then.
   const [atTop, setAtTop] = useState(true);
@@ -568,14 +568,14 @@ export default function Home() {
   // ----------------------------------------------------------
   // RIGHT SIDEBAR BAR (segments + travelling section label)
   // ----------------------------------------------------------
-  // 5 segments: About / Projects / Gallery / Skills / Contact.
+  // 4 segments: About / Projects / Skills / Contact.
   // White fill grows inside each segment as that section scrolls
   // past screen centre. Only the current label shows, travelling
   // with the fill playhead. Hidden in hero + light Contact sheet.
   useEffect(() => {
     // Section ids in rail order + segment size proportions.
-    const ids = ["about", "projects", "motion", "skills", "contact"];
-    const sizes = [19, 11, 42, 16, 11];
+    const ids = ["about", "projects", "skills", "contact"];
+    const sizes = [19, 11, 16, 11];
     const total = sizes.reduce((a, b) => a + b, 0);
     let ticking = false;
     function update() {
@@ -587,7 +587,7 @@ export default function Home() {
         const el = document.getElementById(id);
         if (!el) { fills.push(0); return; }
         // Pinned sections sit inside a .pin-spacer; measure that,
-        // so fill keeps growing during the pin (gallery/hero).
+        // so fill keeps growing during the pin.
         const box = el.closest(".pin-spacer") || el;
         const rect = box.getBoundingClientRect();
         // Fill = how much of the section has passed the centre line.
@@ -607,12 +607,11 @@ export default function Home() {
       const pastHero = aboutEl && aboutEl.getBoundingClientRect().top < vh * 1.35;
       const contactIn = contactEl && contactEl.getBoundingClientRect().top < vh * 0.6;
       const next = { visible: Boolean(pastHero && !contactIn), active, fills, playhead };
-      // Hide top nav while hero or gallery pin fills the screen.
+      // Hide top nav while the hero pin fills the screen.
       const heroBox = document.querySelector(".hero-section")?.closest(".pin-spacer");
-      const galleryBox = document.getElementById("motion")?.closest(".pin-spacer");
       const pinFills = (box) => box && box.getBoundingClientRect().top <= 2 &&
         box.getBoundingClientRect().bottom >= vh - 2;
-      setNavHidden(Boolean(pinFills(heroBox) || pinFills(galleryBox)));
+      setNavHidden(Boolean(pinFills(heroBox)));
       // Re-render only when something visibly changed (rounded).
       setRail((old) => {
         const key = (r) => [r.visible, r.active, Math.round(r.playhead * 2),
@@ -793,7 +792,7 @@ export default function Home() {
       </header>
 
       {/* ---------- RIGHT SIDEBAR BAR (like reference pic) ---------- */}
-      {/* Fixed far right: 2px track, 5 segments with 4px gaps. */}
+      {/* Fixed far right: 2px track, 4 segments with 4px gaps. */}
       {/* White fill grows per section; dark grey = not reached yet. */}
       {/* Only current label shows, travelling with the playhead. */}
       {/* Hidden during hero and light Contact section. */}
