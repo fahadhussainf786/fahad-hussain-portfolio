@@ -62,16 +62,16 @@ export default function ProjectDetailPage({ params }) {
   const current = pictures[active];
 
   return (
-    <main className="min-h-screen bg-[#050505] px-5 py-8 text-neutral-100 md:px-16 md:py-10">
+    <main className="h-screen overflow-hidden bg-[#050505] px-5 py-6 text-neutral-100 md:px-16 md:py-8">
       <a href="/#projects" className="text-sm font-bold uppercase tracking-wide text-neutral-300 hover:text-white">↖ Back</a>
 
-      <div className="mt-20 grid gap-12 lg:grid-cols-[42%_58%] lg:gap-10">
+      <div className="mt-10 grid gap-10 lg:grid-cols-[42%_58%] lg:gap-10">
         {/* LEFT: simple description like reference. */}
         <div>
-          <h1 className="text-6xl font-extrabold leading-[0.95] tracking-[-0.03em] md:text-[88px]">
+          <h1 className="text-6xl font-extrabold leading-[0.95] tracking-[-0.03em] md:text-[72px]">
             {project.title} <span className="align-top text-lg font-semibold text-neutral-400">2026</span>
           </h1>
-          <p className="mt-24 max-w-[520px] text-[19px] leading-[1.55] text-neutral-400">{project.desc}</p>
+          <p className="mt-10 max-w-[520px] text-[17px] leading-[1.5] text-neutral-400">{project.desc}</p>
           <div className="mt-7 flex flex-wrap gap-2">
             {project.tech.map((item) => (
               <span key={item} className="rounded-full border border-white/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-300">{item}</span>
@@ -83,7 +83,7 @@ export default function ProjectDetailPage({ params }) {
               <a href={project.github} target="_blank" rel="noopener" className="rounded-full border border-white/25 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white hover:border-white/60">GitHub →</a>
             ) : null}
           </div>
-          <ul className="mt-12 space-y-3 text-neutral-400">
+          <ul className="mt-8 space-y-2 text-sm text-neutral-400">
             {project.features.map((item) => (
               <li key={item} className="flex gap-3"><span className="text-[#E30613]">—</span><span>{item}</span></li>
             ))}
@@ -93,7 +93,7 @@ export default function ProjectDetailPage({ params }) {
         {/* RIGHT: small pictures column + big picture. */}
         <div className="flex gap-4">
           {/* Small pictures: scrollable column, click changes big picture. */}
-          <div className="flex max-h-[78vh] w-28 shrink-0 flex-col gap-2 overflow-y-auto pr-1 md:w-[150px]">
+          <div className="flex max-h-[72vh] w-28 shrink-0 flex-col gap-2 overflow-y-auto pr-1 md:w-[140px]">
             {pictures.map((shot, index) => (
               <button key={shot.label} onClick={() => setActive(index)} className={"overflow-hidden border " + (index === active ? "border-white" : "border-white/15 opacity-60 hover:opacity-100")}>
                 {shot.src ? (
@@ -107,7 +107,7 @@ export default function ProjectDetailPage({ params }) {
           {/* Big picture. */}
           <div className="min-w-0 flex-1">
             {current.src ? (
-              <img src={current.src} alt={current.label} className="w-full border border-white/10 [transform:perspective(1400px)_rotateY(-3deg)]" />
+              <img src={current.src} alt={current.label} className="max-h-[72vh] w-full object-contain border border-white/10 [transform:perspective(1400px)_rotateY(-3deg)]" />
             ) : (
               <div className={"flex aspect-[4/3] w-full items-center justify-center border border-white/10 bg-gradient-to-br p-10 text-center [transform:perspective(1400px)_rotateY(-3deg)] " + project.panel}>
                 <p className="font-serif text-4xl italic text-neutral-100">{current.label}</p>
