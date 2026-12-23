@@ -326,6 +326,8 @@ export default function Home() {
             scrub: 0.6,               // 0.6s smoothing = buttery, no lag.
             pin: true,                // Pin hero in place while scrubbing.
             anticipatePin: 1,         // Avoids a small jump when pin starts.
+            // Scroll back to top: bottom links bar shows again.
+            onLeaveBack: () => gsap.set(".hero-corner", { opacity: 1, y: 0 }),
           },
         });
         // Corner text + bottom bar fade away first.
@@ -1021,7 +1023,7 @@ export default function Home() {
 
             {/* RIGHT: sticky preview panel. */}
             <div className="order-1 lg:order-2">
-              <div className="sticky top-[16vh]">
+              <div className="sticky top-[22vh] ml-auto w-full max-w-[530px]">
                 {/* Date left, PREVIEW right, like reference. */}
                 <div className={"mb-3 flex items-center justify-between text-neutral-500 " + microLabel}>
                   <span>2026</span>
