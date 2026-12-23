@@ -922,7 +922,7 @@ export default function Home() {
         {/* Text left, red portrait panel right bleeding off edge. */}
         {/* like reference About. Red/black duotone, no hover effect. */}
         <div className="mt-16 grid items-start gap-14 lg:grid-cols-12">
-          <div className="max-w-[640px] space-y-7 text-[20px] leading-[1.7] text-neutral-400 lg:col-span-7">
+          <div className="max-w-[720px] space-y-7 text-[20px] leading-[1.7] text-neutral-400 lg:col-span-7">
           <p data-reveal>
             Full-Stack Developer with{" "}
             <strong className="text-neutral-100">1.5+ years building and shipping complete web applications end to end</strong>{" "}
@@ -958,7 +958,7 @@ export default function Home() {
           </div>
         </div>
         {/* Strengths: one quiet hairline line each, no cards. */}
-        <div className="mt-20 max-w-[640px]">
+        <div className="mt-20 max-w-[720px]">
           {strengths.map((item, index) => (
             <p key={index} data-reveal className={"border-t py-4 text-[17px] leading-7 text-neutral-400 " + hairline}>
               <span className="font-semibold text-neutral-100">{item.title}</span>
@@ -1025,7 +1025,7 @@ export default function Home() {
 
             {/* RIGHT: sticky preview panel. */}
             <div className="order-1 lg:order-2">
-              <div className="sticky top-[18vh] ml-auto w-full max-w-[640px]">
+              <div className="sticky top-[18vh] ml-auto w-full max-w-[720px]">
                 {/* Date left, PREVIEW right, like reference. */}
                 <div className={"mb-3 flex items-center justify-between text-neutral-500 " + microLabel}>
                   <span></span>
