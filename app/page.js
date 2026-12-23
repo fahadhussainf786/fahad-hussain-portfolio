@@ -923,15 +923,17 @@ export default function Home() {
           <p data-reveal>
             Full-Stack Developer with{" "}
             <strong className="text-neutral-100">1.5+ years building and shipping complete web applications end to end</strong>{" "}
-            — responsive frontend, secure APIs, databases, and deployment. As
-            the{" "}
-            <strong className="text-neutral-100">sole full-stack developer at Mehdi Technologies</strong>,
-            delivered and maintained{" "}
-            <strong className="text-neutral-100">5+ web applications</strong> with React,
-            Next.js, Node.js, Express.js, and FastAPI, including a{" "}
+            — responsive frontend, secure APIs, databases, and deployment. At
+            Mehdi Technologies, as the{" "}
+            <strong className="text-neutral-100">sole full-stack developer</strong>, shipped{" "}
+            <strong className="text-neutral-100">5+ production web applications</strong> with
+            React, Next.js, Node.js, Express.js, and FastAPI — including a{" "}
             <strong className="text-neutral-100">JWT/RBAC PostgreSQL admin platform</strong>{" "}
-            that consolidated operations into one system and AI document search
-            that cut manual lookup by about 65% with answers in under 1 second.
+            that brought scattered operations into{" "}
+            <strong className="text-neutral-100">one system</strong>, and{" "}
+            <strong className="text-neutral-100">AI document search</strong> that cut manual
+            lookup by <strong className="text-neutral-100">about 65%</strong>, answering in{" "}
+            <strong className="text-neutral-100">under 1 second</strong>.
           </p>
           </div>
           {/* Portrait: red rectangle bleeding off the right edge. */}
