@@ -322,8 +322,8 @@ export default function Home() {
           scrollTrigger: {
             trigger: ".hero-section", // Watch the hero section.
             start: "top top",         // Start when hero top hits screen top.
-            end: "+=260%",            // Long pin like reference (250-300vh).
-            scrub: 0.6,               // 0.6s smoothing = buttery, no lag.
+            end: "+=150%",            // Long pin like reference (250-300vh).
+            scrub: true,              // Direct scrub so scroll-up fully reverses.
             pin: true,                // Pin hero in place while scrubbing.
             anticipatePin: 1,         // Avoids a small jump when pin starts.
             // Scroll back to top: bottom links bar shows again.
@@ -1023,7 +1023,7 @@ export default function Home() {
 
             {/* RIGHT: sticky preview panel. */}
             <div className="order-1 lg:order-2">
-              <div className="sticky top-[22vh] ml-auto w-full max-w-[530px]">
+              <div className="sticky top-[24vh] ml-auto w-full max-w-[450px]">
                 {/* Date left, PREVIEW right, like reference. */}
                 <div className={"mb-3 flex items-center justify-between text-neutral-500 " + microLabel}>
                   <span>2026</span>
