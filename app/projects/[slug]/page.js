@@ -102,9 +102,9 @@ export default function ProjectDetailPage({ params }) {
           {/* Big picture. */}
           <div className="min-w-0 flex-1">
             {current.src ? (
-              <img src={current.src} alt={current.label} className="h-[calc(100vh-210px)] w-full object-cover object-left-top border border-white/10 rotate-[-2deg]" />
+              <img src={current.src} alt={current.label} className="h-[calc(100vh-210px)] w-full object-cover object-left-top border border-white/10 shadow-[0_40px_90px_rgba(0,0,0,0.6)] [transform:perspective(1100px)_rotateY(16deg)_rotate(-2deg)] [transform-origin:left_center]" />
             ) : (
-              <div className={"flex h-[calc(100vh-210px)] w-full items-center justify-center border border-white/10 bg-gradient-to-br p-10 text-center rotate-[-2deg] " + project.panel}>
+              <div className={"flex h-[calc(100vh-210px)] w-full items-center justify-center border border-white/10 bg-gradient-to-br p-10 text-center shadow-[0_40px_90px_rgba(0,0,0,0.6)] [transform:perspective(1100px)_rotateY(16deg)_rotate(-2deg)] [transform-origin:left_center] " + project.panel}>
                 <p className="font-serif text-4xl italic text-neutral-100">{current.label}</p>
               </div>
             )}
