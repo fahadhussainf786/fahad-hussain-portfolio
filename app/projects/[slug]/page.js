@@ -95,7 +95,7 @@ export default function ProjectDetailPage({ params }) {
             {pictures.map((shot, index) => (
               <button key={shot.label} onClick={() => setActive(index)} className={"overflow-hidden border " + (index === active ? "border-white" : "border-white/15 opacity-60 hover:opacity-100")}>
                 {shot.src ? (
-                  <img src={shot.src} alt={shot.label} className="aspect-[4/3] w-full object-cover object-left-top" />
+                  <img src={shot.src} alt={shot.label} className="aspect-[4/3] w-full bg-black object-contain" />
                 ) : (
                   <span className={"flex aspect-[4/3] w-full items-center justify-center bg-gradient-to-br p-2 text-center text-[10px] font-semibold text-neutral-200 " + project.panel}>{shot.label}</span>
                 )}
@@ -105,7 +105,7 @@ export default function ProjectDetailPage({ params }) {
           {/* Big picture. */}
           <div className="mx-auto w-full max-w-[640px] self-center">
             {current.src ? (
-              <img src={current.src} alt={current.label} className="aspect-[16/10] w-full object-cover object-left-top shadow-[0_30px_80px_rgba(0,0,0,0.55)]" />
+              <img src={current.src} alt={current.label} className="aspect-[16/10] w-full bg-black object-contain shadow-[0_30px_80px_rgba(0,0,0,0.55)]" />
             ) : (
               <div className={"flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-br p-10 text-center shadow-[0_30px_80px_rgba(0,0,0,0.55)] " + project.panel}>
                 <p className="font-serif text-4xl italic text-neutral-100">{current.label}</p>

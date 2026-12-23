@@ -1044,7 +1044,7 @@ export default function Home() {
                   >
                     {/* Real project picture: image only, no text on top. */}
                     {project.image ? (
-                      <img src={project.image} alt={project.title} className="absolute inset-0 h-full w-full object-cover object-left-top" />
+                      <img src={project.image} alt={project.title} className="absolute inset-0 h-full w-full bg-black object-contain" />
                     ) : (
                       <>
                         {/* Top label: PREVIEW right. */}
