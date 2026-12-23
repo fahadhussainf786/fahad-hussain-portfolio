@@ -334,7 +334,11 @@ export default function Home() {
             pin: true,                // Pin hero in place while scrubbing.
             anticipatePin: 1,         // Avoids a small jump when pin starts.
             // Scroll back to top: bottom links bar shows again.
-            onLeaveBack: () => gsap.set(".hero-corner", { opacity: 1, y: 0 }),
+            onLeaveBack: () => {
+              gsap.set(".hero-corner", { opacity: 1, y: 0 }); // Bar + intro back.
+              gsap.set(".hero-word-left, .hero-word-right", { xPercent: 0, scale: 1, opacity: 1 });
+              gsap.set(".hero-center", { opacity: 0 }); // Hide centre panel at top.
+            },
           },
         });
         // Corner text + bottom bar fade away first.
