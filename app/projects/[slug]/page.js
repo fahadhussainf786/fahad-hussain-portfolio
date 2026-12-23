@@ -65,13 +65,13 @@ export default function ProjectDetailPage({ params }) {
     <main className="h-screen overflow-hidden bg-[#050505] px-5 py-6 text-neutral-100 md:px-16 md:py-8">
       <a href="/#projects" className="text-sm font-bold uppercase tracking-wide text-neutral-300 hover:text-white">↖ Back</a>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[42%_58%] lg:gap-10">
+      <div className="mt-24 grid gap-10 lg:grid-cols-[42%_58%] lg:gap-10">
         {/* LEFT: simple description like reference. */}
         <div>
-          <h1 className="text-6xl font-extrabold leading-[0.95] tracking-[-0.03em] md:text-[72px]">
+          <h1 className="text-6xl font-extrabold leading-[0.95] tracking-[-0.03em] md:text-[64px]">
             {project.title} <span className="align-top text-lg font-semibold text-neutral-400">2026</span>
           </h1>
-          <p className="mt-10 max-w-[520px] text-[17px] leading-[1.5] text-neutral-400">{project.desc}</p>
+          <p className="mt-10 max-w-[500px] text-[17px] leading-[1.5] text-neutral-400">{project.desc}</p>
           <div className="mt-7 flex flex-wrap gap-2">
             {project.tech.map((item) => (
               <span key={item} className="rounded-full border border-white/20 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-300">{item}</span>
@@ -83,11 +83,6 @@ export default function ProjectDetailPage({ params }) {
               <a href={project.github} target="_blank" rel="noopener" className="rounded-full border border-white/25 px-6 py-3 text-sm font-bold uppercase tracking-wide text-white hover:border-white/60">GitHub →</a>
             ) : null}
           </div>
-          <ul className="mt-8 space-y-2 text-sm text-neutral-400">
-            {project.features.map((item) => (
-              <li key={item} className="flex gap-3"><span className="text-[#E30613]">—</span><span>{item}</span></li>
-            ))}
-          </ul>
         </div>
 
         {/* RIGHT: small pictures column + big picture. */}
@@ -107,13 +102,12 @@ export default function ProjectDetailPage({ params }) {
           {/* Big picture. */}
           <div className="min-w-0 flex-1">
             {current.src ? (
-              <img src={current.src} alt={current.label} className="max-h-[72vh] w-full object-contain border border-white/10 [transform:perspective(1400px)_rotateY(-3deg)]" />
+              <img src={current.src} alt={current.label} className="h-[calc(100vh-210px)] w-full object-cover object-left-top border border-white/10 rotate-[-2deg]" />
             ) : (
-              <div className={"flex aspect-[4/3] w-full items-center justify-center border border-white/10 bg-gradient-to-br p-10 text-center [transform:perspective(1400px)_rotateY(-3deg)] " + project.panel}>
+              <div className={"flex h-[calc(100vh-210px)] w-full items-center justify-center border border-white/10 bg-gradient-to-br p-10 text-center rotate-[-2deg] " + project.panel}>
                 <p className="font-serif text-4xl italic text-neutral-100">{current.label}</p>
               </div>
             )}
-            <p className="mt-3 text-sm uppercase tracking-[0.18em] text-neutral-500">{current.label}</p>
           </div>
         </div>
       </div>
