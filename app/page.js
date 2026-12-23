@@ -1036,7 +1036,7 @@ export default function Home() {
               <div className="sticky top-[18vh] ml-auto w-full max-w-[640px]">
                 {/* Date left, PREVIEW right, like reference. */}
                 <div className={"mb-3 flex items-center justify-between text-neutral-500 " + microLabel}>
-                  <span>2026</span>
+                  <span></span>
                   <span>Preview</span>
                 </div>
                 {/* Preview link: whole panel opens the GitHub link. */}

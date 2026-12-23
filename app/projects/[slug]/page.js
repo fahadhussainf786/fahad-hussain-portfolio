@@ -69,7 +69,7 @@ export default function ProjectDetailPage({ params }) {
         {/* LEFT: simple description like reference. */}
         <div>
           <h1 className="text-6xl font-extrabold leading-[0.95] tracking-[-0.03em] md:text-[64px]">
-            {project.title} <span className="align-top text-lg font-semibold text-neutral-400">2026</span>
+            {project.title}
           </h1>
           <p className="mt-10 max-w-[500px] text-[17px] leading-[1.5] text-neutral-400">{project.desc}</p>
           <div className="mt-7 flex flex-wrap gap-2">
