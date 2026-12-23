@@ -4,6 +4,7 @@
 "use client";
 import { use, useState } from "react";
 import { worksphereImage, worksphereGallery } from "../../worksphere-image";
+import { shopifyImage } from "../../shopify-image";
 
 // All projects data for detail pages.
 const projects = {
@@ -37,7 +38,9 @@ const projects = {
     title: "Shopify Store Scraper",
     desc: "Automated extraction of product catalogs, variants, and third-party app data into Supabase, with CSV export for competitor research.",
     tech: ["Python", "FastAPI", "Supabase"],
-    visit: "https://github.com/fahadhussainf786/Shopify-store-scraper-webapp",
+    visit: "https://shopify-scraper.com/",
+    github: "https://github.com/fahadhussainf786/Shopify-store-scraper-webapp",
+    images: [{ label: "Homepage", src: shopifyImage }],
     panel: "from-[#06150c] via-[#050f09] to-black",
     features: ["Product catalog extraction", "Variant and app data", "CSV export for research"],
   },

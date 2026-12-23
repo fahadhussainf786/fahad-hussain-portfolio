@@ -18,6 +18,7 @@
 // useRef remembers a DOM element (used for the cursor pill).
 import { useEffect, useRef, useState } from "react";
 import { worksphereImage } from "./worksphere-image";
+import { shopifyImage } from "./shopify-image";
 
 // GSAP animation library + its ScrollTrigger plugin (scroll animations).
 import gsap from "gsap";
@@ -146,7 +147,9 @@ const projects = [
     details: "Turns messy storefront pages into clean, structured product data other tools can use.",
     tech: "Python · FastAPI · Supabase",
     url: "https://github.com/fahadhussainf786/Shopify-store-scraper-webapp",
-    linkLabel: "View on GitHub ↗",
+    liveUrl: "https://shopify-scraper.com/",
+    image: shopifyImage,
+    linkLabel: "Explore live project ↗",
     panel: "from-[#06150c] via-[#050f09] to-black",
   },
   {
