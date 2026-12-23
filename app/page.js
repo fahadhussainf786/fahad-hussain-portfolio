@@ -1033,7 +1033,7 @@ export default function Home() {
 
             {/* RIGHT: sticky preview panel. */}
             <div className="order-1 lg:order-2">
-              <div className="sticky top-[24vh] ml-auto w-full max-w-[450px]">
+              <div className="sticky top-[18vh] ml-auto w-full max-w-[640px]">
                 {/* Date left, PREVIEW right, like reference. */}
                 <div className={"mb-3 flex items-center justify-between text-neutral-500 " + microLabel}>
                   <span>2026</span>
@@ -1048,7 +1048,7 @@ export default function Home() {
                   {/* Inner panel re-mounts per project (key) = crossfade. */}
                   <div
                     key={activeProject}
-                    className={"preview-swap relative flex aspect-[4/3] flex-col justify-between overflow-hidden bg-gradient-to-br p-7 md:p-9 " + project.panel}
+                    className={"preview-swap relative flex aspect-[16/10] flex-col justify-between overflow-hidden border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.55)] bg-gradient-to-br p-7 md:p-9 " + project.panel}
                   >
                     {/* Real project picture: image only, no text on top. */}
                     {project.image ? (
