@@ -505,6 +505,7 @@ export default function Home() {
         });
       }
       function galleryTimeline(end) {
+        if (!document.querySelector(".orbit-section")) return; // Gallery removed, skip.
         // Centre words start grey + soft; they sharpen mid-pin.
         gsap.set(".orbit-word", { opacity: 0.25, filter: "blur(4px)" });
         // Progress object GSAP scrubs from 0 to 1; every update
@@ -809,14 +810,13 @@ export default function Home() {
           style={{ top: rail.playhead + "%" }}
           aria-hidden="true"
         >
-          {["About", "Projects", "Gallery", "Skills", "Contact"][rail.active]}
+          {["About", "Projects", "Skills", "Contact"][rail.active]}
         </span>
         {/* Segments column: flex-grow = proportion sizes. */}
         <div className="flex h-full w-[2px] flex-col gap-[4px]">
           {[
             { id: "about", label: "About", size: 19 },
             { id: "projects", label: "Projects", size: 11 },
-            { id: "motion", label: "Gallery", size: 42 },
             { id: "skills", label: "Skills", size: 16 },
             { id: "contact", label: "Contact", size: 11 },
           ].map((seg, i) => (
@@ -1104,57 +1104,7 @@ export default function Home() {
         </section>
 
 
-        {/* ---------- GALLERY: ELLIPTICAL ORBIT ---------- */}
-        {/* 8 landscape image cards (no text) travel on a wide ellipse */}
-        {/* around the centre statement. Scroll down turns the ring, */}
-        {/* scroll up reverses it exactly. Positions: renderOrbit(). */}
-        <section id="motion" className="orbit-section relative z-10 h-[100svh] min-h-[640px] overflow-hidden">
-          {/* Stage: cards are centred, GSAP places each on the ellipse. */}
-          <div className="orbit-stage absolute inset-0">
-            {galleryPanels.map((item, index) => {
-              const external = item.url.startsWith("http");
-              return (
-                // Image card: full-bleed visual, rounded 10px, no text.
-                <a
-                  key={index}
-                  href={item.url}
-                  target={external ? "_blank" : undefined}
-                  rel={external ? "noopener" : undefined}
-                  aria-label={item.label}
-                  className={"orbit-card absolute left-1/2 top-1/2 block aspect-[4/3] w-[270px] overflow-hidden rounded-[10px] bg-gradient-to-br shadow-2xl will-change-transform md:w-[440px] " + item.panel}
-                >
-                  {item.image ? (
-                    <img src={item.image} alt="" className="absolute inset-0 h-full w-full object-cover object-left-top" aria-hidden="true" />
-                  ) : (
-                    <>
-                  {/* Mock-UI shapes only: window bar, sidebar, chart. */}
-                  <span className="absolute inset-x-0 top-0 block h-[11%] bg-white/[0.07]" aria-hidden="true"></span>
-                  <span className="absolute bottom-0 left-0 top-[11%] block w-[22%] bg-black/25" aria-hidden="true"></span>
-                  <span className="absolute left-[30%] top-[24%] block h-[9%] w-[46%] rounded-full bg-white/25" aria-hidden="true"></span>
-                  <span className="absolute left-[30%] top-[40%] block h-[6%] w-[34%] rounded-full bg-white/15" aria-hidden="true"></span>
-                  <span className="absolute bottom-[14%] left-[30%] flex h-[30%] items-end gap-[6%]" aria-hidden="true">
-                    {[38, 62, 45, 82, 58, 96].map((h, i) => (
-                      <span key={i} className={"block w-3 rounded-t-sm md:w-5 " + (i === 3 ? "bg-[#E30613]" : "bg-white/25")} style={{ height: h + "%" }}></span>
-                    ))}
-                  </span>
-                  <span className="absolute right-[8%] top-[22%] block h-14 w-14 rounded-full border-[10px] border-white/20 md:h-20 md:w-20" aria-hidden="true"></span>
-                    </>
-                  )}
-                </a>
-              );
-            })}
-          </div>
-          {/* Centre statement: dead centre, word reveal, then fades. */}
-          <div className="orbit-centre pointer-events-none absolute inset-0 z-[60] flex items-center justify-center px-5 text-center">
-            <p className="max-w-[620px] text-[30px] font-semibold leading-[1.18] tracking-[-0.01em] text-white md:text-[46px]">
-              {["Good", "work", "keeps", "turning", "—", "every", "project", "teaches", "the", "next", "one."].map((word, i) => (
-                <span key={i} className={"orbit-word inline-block " + (word === "turning" || word === "next" ? "font-serif italic font-normal" : "")}>
-                  {word}&nbsp;
-                </span>
-              ))}
-            </p>
-          </div>
-        </section>
+        {/* Gallery section removed for now (user request). */}
 
         {/* ---------- SKILLS ---------- */}
         <section id="skills" className="relative z-10 px-5 py-20 md:px-10 md:py-32">
