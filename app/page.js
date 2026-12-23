@@ -72,16 +72,6 @@ const techGroups = [
 // match the fixed CV exactly (CV wording wins).
 const jobs = [
   {
-    when: "Jun 2026 — Present",
-    role: "Independent Full-Stack Developer",
-    where: "Self-employed",
-    panel: "from-[#2a0505] via-[#16060a] to-black",
-    points: [
-      "Building full-stack and AI web applications with React, Next.js, Node.js, and FastAPI, including a live deployed portfolio.",
-      "Focused on secure APIs, reliable databases, and fast, clean interfaces companies can ship and maintain.",
-    ],
-  },
-  {
     when: "Nov 2025 — May 2026",
     role: "Full-Stack Developer",
     where: "Mehdi Technologies, Islamabad",
