@@ -1035,7 +1035,7 @@ export default function Home() {
                 <div
                   ref={previewRef}
                   onMouseMove={handlePreviewMouse}
-                  className="group relative block overflow-hidden border border-white/10 [transform:perspective(1200px)_rotateY(-4deg)]"
+                  className="group relative block overflow-hidden"
                 >
                   {/* Inner panel re-mounts per project (key) = crossfade. */}
                   <div
