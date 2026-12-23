@@ -921,19 +921,17 @@ export default function Home() {
         <div className="mt-16 grid items-start gap-14 lg:grid-cols-12">
           <div className="max-w-[640px] space-y-7 text-[20px] leading-[1.7] text-neutral-400 lg:col-span-7">
           <p data-reveal>
-            Software Engineer with{" "}
-            <strong className="text-neutral-100">1.5+ years building web applications end to end</strong>,
-            including full-stack development at Mehdi Technologies and a software
-            development internship at Code Alpha. At Mehdi I was the{" "}
-            <strong className="text-neutral-100">only full-stack developer</strong>, so every
-            product passed through my hands — planning, building, deploying and
-            fixing. I help companies ship faster by owning frontend, backend,
-            database and deployment across{" "}
-            <strong className="text-neutral-100">React and Next.js</strong> interfaces,{" "}
-            <strong className="text-neutral-100">Node, Express and FastAPI</strong> backends,
-            and <strong className="text-neutral-100">PostgreSQL and MongoDB</strong> databases,
-            choosing the tool that fits the problem instead of forcing one stack
-            everywhere.
+            Full-Stack Developer with{" "}
+            <strong className="text-neutral-100">1.5+ years building and shipping complete web applications end to end</strong>{" "}
+            — responsive frontend, secure APIs, databases, and deployment. As
+            the{" "}
+            <strong className="text-neutral-100">sole full-stack developer at Mehdi Technologies</strong>,
+            delivered and maintained{" "}
+            <strong className="text-neutral-100">5+ web applications</strong> with React,
+            Next.js, Node.js, Express.js, and FastAPI, including a{" "}
+            <strong className="text-neutral-100">JWT/RBAC PostgreSQL admin platform</strong>{" "}
+            that consolidated operations into one system and AI document search
+            that cut manual lookup by about 65% with answers in under 1 second.
           </p>
           </div>
           {/* Portrait: red rectangle bleeding off the right edge. */}
