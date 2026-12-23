@@ -265,6 +265,13 @@ export default function Home() {
   const [rail, setRail] = useState({ visible: false, active: 0, fills: [0, 0, 0, 0, 0], playhead: 0 });
   // navHidden = top nav fades out during hero + gallery pins.
   const [navHidden, setNavHidden] = useState(false);
+  // atTop = true only at very top, hero bottom links show then.
+  const [atTop, setAtTop] = useState(true);
+  useEffect(() => {
+    const onScroll = () => setAtTop(window.scrollY < 40); // Top check.
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   // cursorRef = the VIEW PROJECT pill that follows the mouse.
   const cursorRef = useRef(null);
   // previewRef = the project preview panel (mouse area).
@@ -878,7 +885,7 @@ export default function Home() {
 
         {/* Bottom hairline bar like reference pic: version left, */}
         {/* socials centre with wide gaps, WORK/ABOUT/CONTACT right. */}
-        <div className="hero-corner absolute inset-x-[3vw] bottom-7 z-20 flex items-center justify-between gap-4 border-t border-white/40 pt-5 text-[15px] font-bold uppercase text-white mix-blend-difference md:text-[17px]">
+        <div style={{ opacity: atTop ? 1 : 0, pointerEvents: atTop ? "auto" : "none" }} className="absolute inset-x-[3vw] bottom-7 z-20 flex transition-opacity duration-300 items-center justify-between gap-4 border-t border-white/40 pt-5 text-[15px] font-bold uppercase text-white mix-blend-difference md:text-[17px]">
           <span aria-hidden="true">→&nbsp;V1.0</span>
           <div className="hidden items-center gap-10 md:flex lg:gap-16">
             <RollLink href={profile.linkedin} text="LinkedIn" external />
