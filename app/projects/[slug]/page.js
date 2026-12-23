@@ -100,11 +100,11 @@ export default function ProjectDetailPage({ params }) {
             ))}
           </div>
           {/* Big picture. */}
-          <div className="min-w-0 flex-1">
+          <div className="mx-auto w-full max-w-[640px] self-center">
             {current.src ? (
-              <img src={current.src} alt={current.label} className="h-[calc(100vh-210px)] w-full object-cover object-left-top shadow-[0_40px_90px_rgba(0,0,0,0.6)] [transform:perspective(1100px)_rotateY(-16deg)_rotate(2deg)] [transform-origin:right_center]" />
+              <img src={current.src} alt={current.label} className="aspect-[16/10] w-full object-cover object-left-top shadow-[0_30px_80px_rgba(0,0,0,0.55)]" />
             ) : (
-              <div className={"flex h-[calc(100vh-210px)] w-full items-center justify-center bg-gradient-to-br p-10 text-center shadow-[0_40px_90px_rgba(0,0,0,0.6)] [transform:perspective(1100px)_rotateY(-16deg)_rotate(2deg)] [transform-origin:right_center] " + project.panel}>
+              <div className={"flex aspect-[16/10] w-full items-center justify-center bg-gradient-to-br p-10 text-center shadow-[0_30px_80px_rgba(0,0,0,0.55)] " + project.panel}>
                 <p className="font-serif text-4xl italic text-neutral-100">{current.label}</p>
               </div>
             )}
