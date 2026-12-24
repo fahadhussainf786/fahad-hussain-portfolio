@@ -1040,11 +1040,11 @@ export default function Home() {
                   {/* Inner panel re-mounts per project (key) = crossfade. */}
                   <div
                     key={activeProject}
-                    className={"preview-swap relative flex flex-col justify-between overflow-hidden border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.55)] bg-gradient-to-br " + (project.image ? "" : "aspect-[16/9] p-7 md:p-9 ") + project.panel}
+                    className={"preview-swap relative flex flex-col justify-between overflow-hidden border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.55)] bg-gradient-to-br " + "aspect-[2/1] " + (project.image ? "" : "p-7 pb-20 md:p-9 md:pb-20 ") + project.panel}
                   >
                     {/* Real project picture: image only, no text on top. */}
                     {project.image ? (
-                      <img src={project.image} alt={project.title} className="block h-auto w-full" />
+                      <img src={project.image} alt={project.title} className="absolute inset-0 h-full w-full object-cover" />
                     ) : (
                       <>
                         {/* Top label: PREVIEW right. */}
