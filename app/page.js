@@ -438,18 +438,22 @@ export default function Home() {
           scrollTrigger: { trigger: ".about-portrait", start: "top bottom", end: "bottom top", scrub: 0.6 } });
 
       // ---- PROJECT LIST: scrolling sets the active preview ----
-      gsap.utils.toArray(".project-row").forEach((row, index) => {
-        ScrollTrigger.create({
-          trigger: row,
-          // Centre band: row active while it crosses screen middle,
-          // same moment its title turns white (reference timing).
-          start: "top 58%",
-          end: "bottom 42%",
-          // onToggle fires both directions: scroll down AND up,
-          // so title + preview + counter always show same project.
-          onToggle: (self) => { if (self.isActive) setActiveProject(index); },
+      // Nearest project title to screen centre is always highlighted.
+      // This works scroll up and down, with no gap and no skipping.
+      const projectRows = gsap.utils.toArray(".project-row");
+      const updateActiveProject = () => {
+        let best = 0; // Closest row index found so far.
+        let bestDistance = Infinity; // Closest distance found so far.
+        projectRows.forEach((row, index) => {
+          const rect = row.getBoundingClientRect(); // Row position on screen.
+          const distance = Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2); // Distance to centre.
+          if (distance < bestDistance) { bestDistance = distance; best = index; } // Keep closest row.
         });
-      });
+        setActiveProject(best); // Highlight closest project.
+      };
+      updateActiveProject(); // Set correct project on load.
+      window.addEventListener("scroll", updateActiveProject, { passive: true }); // Update every scroll.
+      window.addEventListener("resize", updateActiveProject); // Update after resize.
 
       // Experience row text uses data-reveal above (reversible).
 
